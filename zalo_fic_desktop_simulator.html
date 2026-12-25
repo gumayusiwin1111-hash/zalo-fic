@@ -519,11 +519,11 @@
         <button onclick="closeModal('modal-system')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-3">
-        <input type="text" id="system-msg-input" placeholder="VD: Minh đã đổi tên nhóm..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') sendSystemMessage()">
+        <input type="text" id="system-msg-input" placeholder="VD: Nhân vật 2 đã đổi tên nhóm..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') sendSystemMessage()">
         <div class="flex flex-wrap gap-1.5">
           <button onclick="document.getElementById('system-msg-input').value='Hôm nay'" class="text-[10px] bg-slate-100 hover:bg-zalo-light text-slate-600 px-2.5 py-1 rounded-full">Hôm nay</button>
           <button onclick="document.getElementById('system-msg-input').value='22:30 Hôm qua'" class="text-[10px] bg-slate-100 hover:bg-zalo-light text-slate-600 px-2.5 py-1 rounded-full">22:30 Hôm qua</button>
-          <button onclick="document.getElementById('system-msg-input').value='Minh đã tạo nhóm này'" class="text-[10px] bg-slate-100 hover:bg-zalo-light text-slate-600 px-2.5 py-1 rounded-full">Tạo nhóm</button>
+          <button onclick="document.getElementById('system-msg-input').value='Nhân vật 2 đã tạo nhóm này'" class="text-[10px] bg-slate-100 hover:bg-zalo-light text-slate-600 px-2.5 py-1 rounded-full">Tạo nhóm</button>
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 flex justify-end gap-2">
@@ -765,9 +765,9 @@
       tempGroupAvatar: null,
       tempMsgImage: null,
       characters: [
-        { id: 'c1', name: 'Minh', color: '#0091FF', avatar: null },
-        { id: 'c2', name: 'Mẹ 👸❤️', color: '#E11D48', avatar: null },
-        { id: 'c3', name: 'Khánh', color: '#059669', avatar: null },
+        { id: 'c1', name: 'Nhân vật 2', color: '#0091FF', avatar: null },
+        { id: 'c2', name: 'Nhân vật 3', color: '#E11D48', avatar: null },
+        { id: 'c3', name: 'Nhân vật 1', color: '#059669', avatar: null },
       ],
       rooms: [
         {
@@ -786,11 +786,11 @@
           ]
         },
         {
-          id: 'r2', type: 'group', name: 'Hội 3 đứa hay thức khuya', pinned: false, muted: true, unread: 5,
+          id: 'r2', type: 'group', name: 'Group chat mẫu', pinned: false, muted: true, unread: 5,
           listTime: '4 phút', listStatus: '', avatar: null, subtitle: '',
           members: ['c1', 'c2', 'c3'], seenBy: ['c2', 'c3'],
           messages: [
-            { id: 'gm1', type: 'system', text: 'Minh đã tạo nhóm này', time: '' },
+            { id: 'gm1', type: 'system', text: 'Nhân vật 2 đã tạo nhóm này', time: '' },
             { id: 'gm2', type: 'text', senderId: 'c3', text: 'Ủa alo mai có kiểm tra không mọi người', time: '19:45', status: 'seen', replyTo: null, reacted: false },
             { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hình như không đâu, yên tâm ngủ đi', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
             { id: 'gm4', type: 'text', senderId: 'c1', text: 'Thật không đấy hay lại lừa nhau nữa 😂', time: '19:50', status: 'seen', replyTo: null, reacted: false },
