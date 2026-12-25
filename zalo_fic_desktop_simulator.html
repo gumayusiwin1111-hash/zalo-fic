@@ -765,9 +765,9 @@
       tempGroupAvatar: null,
       tempMsgImage: null,
       characters: [
-        { id: 'c1', name: 'Nhân vật 2', color: '#0091FF', avatar: null },
-        { id: 'c2', name: 'Nhân vật 1', color: '#E11D48', avatar: null },
-        { id: 'c3', name: 'Nhân vật 3', color: '#059669', avatar: null },
+        { id: 'c1', name: 'Minh', color: '#0091FF', avatar: null },
+        { id: 'c2', name: 'Mẹ 👸❤️', color: '#E11D48', avatar: null },
+        { id: 'c3', name: 'Khánh', color: '#059669', avatar: null },
       ],
       rooms: [
         {
@@ -791,9 +791,9 @@
           members: ['c1', 'c2', 'c3'], seenBy: ['c2', 'c3'],
           messages: [
             { id: 'gm1', type: 'system', text: 'Minh đã tạo nhóm này', time: '' },
-            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Tin nhắn mẫu 1', time: '19:45', status: 'seen', replyTo: null, reacted: false },
-            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Tin nhắn mẫu 2, time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
-            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Tin nhẵn mẫu 3', time: '19:50', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Ủa alo mai có kiểm tra không mọi người', time: '19:45', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hình như không đâu, yên tâm ngủ đi', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
+            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Thật không đấy hay lại lừa nhau nữa 😂', time: '19:50', status: 'seen', replyTo: null, reacted: false },
           ]
         }
       ]
@@ -1485,7 +1485,7 @@
     function openFileModal() { if (!getRoom(state.activeRoomId)) return; onFileTypePreset(); openModal('modal-file'); }
     function onFileTypePreset() {
       const t = document.getElementById('file-type-select').value;
-      const presets = { word: ['Tài liệu.docx', '436.83 KB'], excel: ['File excel.xlsx', '85.92 KB'], pdf: ['Event.pdf', '508.28 KB'], psd: ['26433686_valentin6.psd', '16.08 MB'], zip: ['Hình.zip', '6.48 MB'], folder: ['JOB', '344.97 MB'], imagefile: ['cờ.png', '388.41 KB'], md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'], ai: ['Thiet ke banner.ai', '12.4 MB'], autocad: ['Ban ve mat bang.dwg', '8.75 MB'] };
+      const presets = { word: ['Slide Hiệp định Paris.docx', '436.83 KB'], excel: ['INTERN DIARY.xlsx', '85.92 KB'], pdf: ['Event.pdf', '508.28 KB'], psd: ['26433686_valentin6.psd', '16.08 MB'], zip: ['Hình.zip', '6.48 MB'], folder: ['JOB', '344.97 MB'], imagefile: ['cờ.png', '388.41 KB'], md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'] };
       if (presets[t]) { document.getElementById('file-name-input').value = presets[t][0]; document.getElementById('file-size-input').value = presets[t][1]; }
       document.getElementById('file-md-preview-group').classList.toggle('hidden', t !== 'md');
     }
