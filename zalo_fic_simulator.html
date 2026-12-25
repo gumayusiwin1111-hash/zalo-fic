@@ -267,7 +267,11 @@
           <button onclick="sendSticker('🙄')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-xl text-2xl shrink-0">🙄</button>
         </div>
       </div>
-
+<!-- Mention (@tag) Suggestions Popover -->
+<div id="mention-picker" class="hidden bg-white border-t border-slate-200 max-h-44 overflow-y-auto thin-scroll shrink-0">
+  <div id="mention-list" class="divide-y divide-slate-100"></div>
+</div>
+      
       <!-- Bottom Message Composer Bar -->
       <div class="bg-white border-t border-slate-200 px-2 py-2 flex items-end gap-1.5 shrink-0">
         <button id="btn-show-composer-toolbar" onclick="toggleComposerToolbar(true)" title="Hiện thanh chọn người gửi" class="hidden p-2 text-slate-400 hover:text-zalo-blue rounded-full hover:bg-slate-100 transition shrink-0">
@@ -277,7 +281,7 @@
           <i class="fa-regular fa-face-smile text-lg"></i>
         </button>
         <div class="flex-1 bg-slate-100 rounded-2xl px-3 py-1.5 flex items-center gap-1 min-h-[38px]">
-          <textarea id="msg-input" rows="1" placeholder="Tin nhắn (có thể Ctrl+V dán ảnh)..." onkeydown="handleInputKeydown(event)" onpaste="handlePasteImage(event)" oninput="autoGrow(this)" class="bg-transparent text-sm text-zalo-text placeholder-slate-400 flex-1 outline-none resize-none max-h-24 leading-5"></textarea>
+          <textarea id="msg-input" rows="1" placeholder="Tin nhắn (gõ @ để tag nhân vật, Ctrl+V dán ảnh)..." onkeydown="handleInputKeydown(event)" onpaste="handlePasteImage(event)" oninput="autoGrow(this); handleMentionInput(this)" class="bg-transparent text-sm text-zalo-text placeholder-slate-400 flex-1 outline-none resize-none max-h-24 leading-5"></textarea>
         </div>
         <button onclick="openImageModal()" title="Chèn ảnh" class="p-2 text-slate-500 hover:text-zalo-blue rounded-full hover:bg-slate-100 transition shrink-0">
           <i class="fa-regular fa-image text-lg"></i>
@@ -757,6 +761,8 @@
             <option value="folder">Thư mục (Folder) — Vàng</option>
             <option value="imagefile">File hình (.png/.jpg) — Xanh ngọc</option>
             <option value="md">Markdown (.md) — Xanh dương nhạt MD</option>
+            <option value="ai">Adobe Illustrator (.ai) — Cam Ai</option>
+            <option value="autocad">AutoCAD (.dwg) — Hồng tím A</option>
           </select>
         </div>
         <div>
@@ -880,9 +886,9 @@
       tempGroupAvatar: null,
       tempMsgImage: null,
       characters: [
-        { id: 'c1', name: 'Minh', color: '#0091FF', avatar: null },
-        { id: 'c2', name: 'Mẹ 👸❤️', color: '#E11D48', avatar: null },
-        { id: 'c3', name: 'Khánh', color: '#059669', avatar: null },
+        { id: 'c1', name: 'Nhân vật 1', color: '#0091FF', avatar: null },
+        { id: 'c2', name: 'Nhân vật 2', color: '#E11D48', avatar: null },
+        { id: 'c3', name: 'Nhân vật 3', color: '#059669', avatar: null },
       ],
       rooms: [
         {
@@ -924,7 +930,7 @@
         {
           id: 'r2',
           type: 'group',
-          name: 'Hội 3 đứa hay thức khuya',
+          name: 'Group chat mẫu',
           pinned: false,
           muted: true,
           unread: 5,
@@ -936,9 +942,9 @@
           seenBy: ['c2', 'c3'],
           messages: [
             { id: 'gm1', type: 'system', text: 'Minh đã tạo nhóm này', time: '' },
-            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Ủa alo mai có kiểm tra không mọi người', time: '19:45', status: 'seen', replyTo: null, reacted: false },
-            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hình như không đâu, yên tâm ngủ đi', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
-            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Thật không đấy hay lại lừa nhau nữa 😂', time: '19:50', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Bạn gõ tin nhắn vào đây, time: '19:45', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hoặc gõ tin nhắn vào đây', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
+            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Nó sẽ hiện ra tin nhắn nhóm', time: '19:50', status: 'seen', replyTo: null, reacted: false },
           ]
         }
       ]
@@ -1398,7 +1404,7 @@
         } else if (m.type === 'sticker') {
           bodyHtml = `<div class="text-5xl leading-none py-1 select-none">${escapeHtml(m.text)}</div>`;
         } else {
-          bodyHtml = `<div class="text-[13px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
+          bodyHtml = `<div class="text-[13px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${formatMentions(linkifyText(m.text))}</div>`;
         }
 
         const isSticker = m.type === 'sticker';
@@ -1498,6 +1504,7 @@
     }
 
     function sendMessage() {
+      document.getElementById('mention-picker')?.classList.add('hidden');
       const room = getRoom(state.activeRoomId);
       const input = document.getElementById('msg-input');
       const text = input.value.trim();
@@ -2260,6 +2267,8 @@
         folder: ['JOB', '344.97 MB'],
         imagefile: ['cờ.png', '388.41 KB'],
         md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'],
+        ai:      { name: 'Thiet ke banner.ai', size: '12.4 MB' },
+        autocad: { name: 'Ban ve mat bang.dwg', size: '8.75 MB' },
       };
       if (presets[t]) {
         document.getElementById('file-name-input').value = presets[t][0];
@@ -2327,8 +2336,8 @@
       const r = getRoom(state.activeRoomId); if (!r) return;
       r.messages.push({
         id: uid('m'), type: 'card', senderId: state.composerSenderId,
-        name: document.getElementById('card-name-input').value.trim() || 'AB',
-        phone: document.getElementById('card-phone-input').value.trim() || '0909038876',
+        name: document.getElementById('card-name-input').value.trim() || 'Tên',
+        phone: document.getElementById('card-phone-input').value.trim() || '0909xxxxxx',
         avatar: document.getElementById('card-avatar-input').value.trim(),
         time: nowTime(), status: 'seen', reacted: false
       });
@@ -2594,6 +2603,81 @@
       };
       window.handleGoogleAuth = window.handleEmailAuth;
     }
+    function handleMentionInput(el) {
+  const picker = document.getElementById('mention-picker');
+  const list = document.getElementById('mention-list');
+  const room = typeof getRoom === 'function' ? getRoom(state.activeRoomId) : null;
+  if (!picker || !list) return;
+
+  const cursorPos = el.selectionStart ?? el.value.length;
+  const beforeCursor = el.value.slice(0, cursorPos);
+  const match = beforeCursor.match(/(?:^|\s)@([^\s@]*)$/);
+
+  if (!match) {
+    picker.classList.add('hidden');
+    return;
+  }
+
+  const keyword = match[1].toLowerCase();
+  const sourceChars = room && Array.isArray(room.members)
+    ? room.members.map(id => getChar(id)).filter(Boolean)
+    : (state.characters || []);
+
+  const candidates = sourceChars.filter(c =>
+    (c.name || '').toLowerCase().includes(keyword)
+  );
+
+  if (!candidates.length) {
+    picker.classList.add('hidden');
+    return;
+  }
+
+  list.innerHTML = candidates.map(c => `
+    <button type="button" onclick="insertMention('${escapeHtml(c.name)}')"
+      class="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 text-left text-xs text-slate-700">
+      <span class="font-semibold text-[#0068FF]">@${escapeHtml(c.name)}</span>
+    </button>
+  `).join('');
+
+  picker.classList.remove('hidden');
+}
+
+function insertMention(name) {
+  const input = document.getElementById('msg-input');
+  const picker = document.getElementById('mention-picker');
+  if (!input) return;
+
+  const cursorPos = input.selectionStart ?? input.value.length;
+  const before = input.value.slice(0, cursorPos).replace(/@([^\s@]*)$/, `@${name} `);
+  const after = input.value.slice(cursorPos);
+
+  input.value = before + after;
+  input.focus();
+  input.setSelectionRange(before.length, before.length);
+  if (picker) picker.classList.add('hidden');
+  if (typeof autoGrow === 'function') autoGrow(input);
+}
+
+function formatMentions(htmlText) {
+  if (!htmlText) return '';
+  const names = (state.characters || [])
+    .map(c => c.name)
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+
+  if (!names.length) return htmlText;
+
+  return htmlText.split(/(<[^>]+>)/g).map(part => {
+    if (part.startsWith('<')) return part;
+    let out = part;
+    for (const name of names) {
+      const safe = escapeHtml(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(^|[\\s(>])(@${safe})(?=$|[\\s.,!?;:<)])`, 'g');
+      out = out.replace(re, '$1<span style="color:#0068FF;font-weight:600;">$2</span>');
+    }
+    return out;
+  }).join('');
+}
   </script>
 </body>
 </html>
