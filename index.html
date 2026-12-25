@@ -60,6 +60,92 @@
       <span><i class="fa-solid fa-shield-halved mr-1"></i> Chạy trực tiếp trên trình duyệt, không lưu dữ liệu cá nhân</span>
       <span>Hỗ trợ: Ảnh, File, MD, Link, Danh thiếp, Call Box</span>
     </div>
+</div>
+  <!-- === POPUP LƯU Ý BẮT ĐẦU === -->
+  <style>
+    #zf-notice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #zf-notice-box {
+      background: #fff;
+      color: #222;
+      max-width: 440px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    #zf-notice-box h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: #0068ff;
+      text-align: center;
+    }
+    #zf-notice-box ul {
+      padding-left: 18px;
+      margin: 8px 0 14px;
+    }
+    #zf-notice-box li {
+      margin-bottom: 8px;
+    }
+    #zf-notice-box .zf-sub {
+      background: #f5f7fa;
+      border-left: 3px solid #0068ff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+    #zf-notice-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #0068ff;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #zf-notice-btn:hover {
+      background: #0054cc;
+    }
+  </style>
+
+  <div id="zf-notice-overlay">
+    <div id="zf-notice-box">
+      <h2>⚠️ Lưu ý trước khi sử dụng</h2>
+      <ul>
+        <li><b>Về lưu dữ liệu:</b> Web có thể đăng nhập nhưng <b>không lưu lại lịch sử chat</b>, chỉ lưu lại <b>profile nhân vật</b>. Viết tới đâu mọi người nhớ lưu/chụp lại luôn tới đó nha!</li>
+        <li><b>Về đăng nhập:</b> Web <b>chỉ đăng nhập được bằng tài khoản Google</b> (tại mấy cách khác mình mò không có ra =)))))).</li>
+        <li><b>Về lỗi (bug):</b> Ban đầu mình tự tạo để tự xài, không ngờ mọi người hỏi link nên mình up lên. Mình làm web hoàn toàn bằng AI nên cũng không biết fix kiểu gì, nếu lỗi không quá lớn thì mọi người hoan hỉ bỏ qua cho mình nha!</li>
+      </ul>
+      <div class="zf-sub">
+        <b>🚫 Lưu ý nhỏ:</b> OTP của mình là <b>KookMin</b> (Jungkook x Jimin - BTS) và <b>Guke</b> (Gumayusi x Keria). Nếu bạn không thích 2 couple này, anti 1 trong 4 người, hoặc ship couple giống với NOTP của mình (🐯🐰 / 🍙🐶) vui lòng <b>click back</b> nhé.<br><br>
+        💖 <i>Web share hoàn toàn phi lợi nhuận, tất cả vì một cộng đồng viết gay.</i>
+      </div>
+      <button id="zf-notice-btn">Mình đã đọc &amp; đồng ý</button>
+    </div>
   </div>
-</body>
+
+  <script>
+    document.getElementById("zf-notice-btn").addEventListener("click", function () {
+      document.getElementById("zf-notice-overlay").style.display = "none";
+    });
+  </script>
+  <!-- === POPUP LƯU Ý KẾT THÚC === -->
+  </body>
 </html>
