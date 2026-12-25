@@ -43,7 +43,6 @@
     .thin-scroll::-webkit-scrollbar-thumb { background: rgba(117, 137, 163, 0.35); border-radius: 999px; }
     .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(117, 137, 163, 0.6); }
 
-    /* Bubble styles matching user edits */
     .bubble-me {
       background-color: #e4f0fe;
       border: 1px solid #67a6ff;
@@ -103,6 +102,10 @@
           <button onclick="openNewRoomModal('group')" class="w-full py-3 hover:bg-white/10 flex items-center justify-center transition" title="Tạo nhóm chat mới">
             <i class="fa-solid fa-users-gear text-lg"></i>
           </button>
+          <button onclick="openAuthModal('login')" class="w-full py-3 hover:bg-white/10 flex items-center justify-center transition relative" title="Tài khoản & Đồng bộ Cloud">
+            <i class="fa-solid fa-user-shield text-lg"></i>
+            <span id="rail-auth-dot" class="hidden absolute top-2.5 right-3.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
         </div>
       </div>
 
@@ -156,9 +159,7 @@
       </div>
 
       <!-- Chat List -->
-      <div id="chat-list-container" class="flex-1 overflow-y-auto thin-scroll divide-y divide-slate-100">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="chat-list-container" class="flex-1 overflow-y-auto thin-scroll divide-y divide-slate-100"></div>
     </aside>
 
     <!-- Draggable Resizer Handle -->
@@ -177,13 +178,11 @@
           <button onclick="openNewRoomModal('group')" title="Thêm bạn vào nhóm" class="p-2 rounded-md hover:bg-slate-100 transition">
             <i class="fa-solid fa-user-plus text-[15px]"></i>
           </button>
-          <!-- Hollow outline Call icon -->
           <button onclick="showToast('Cuộc gọi thoại (trang trí)')" title="Gọi thoại" class="p-2 rounded-md hover:bg-slate-100 transition">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
           </button>
-          <!-- Hollow outline Video Call icon -->
           <button onclick="showToast('Gọi video (trang trí)')" title="Gọi video" class="p-2 rounded-md hover:bg-slate-100 transition">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="6" width="14" height="12" rx="3" ry="3"/>
@@ -198,9 +197,7 @@
 
       <!-- Capture Wrapper for PNG Export -->
       <div id="chat-capture-area" class="flex-1 flex flex-col min-h-0 bg-zalo-bg">
-        <div id="messages-container" class="flex-1 overflow-y-auto thin-scroll px-5 py-4 space-y-2.5 select-text">
-          <!-- Messages rendered dynamically -->
-        </div>
+        <div id="messages-container" class="flex-1 overflow-y-auto thin-scroll px-5 py-4 space-y-2.5 select-text"></div>
       </div>
 
       <!-- Reply Preview Bar -->
@@ -213,21 +210,19 @@
         <button onclick="clearReply()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Composer Toolbar (Sender Selector + Seen Toggle + Image + System Msg) -->
+      <!-- Composer Toolbar -->
       <div id="composer-toolbar" class="bg-white border-t border-slate-200 px-3 py-1.5 flex items-center gap-2 shrink-0">
         <div class="flex items-center gap-1 shrink-0 text-slate-600">
           <button onclick="toggleEmojiPicker()" title="Emoji & Sticker" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-regular fa-face-smile text-base"></i></button>
           <button onclick="openImageModal()" title="Chèn ảnh (Upload / Link / Ctrl+V)" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-regular fa-image text-base"></i></button>
-          <button onclick="openFileModal()" title="Gửi file / thư mục (Word, Excel, PDF, PSD, ZIP, Folder, Ảnh)" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-paperclip text-sm"></i></button>
+          <button onclick="openFileModal()" title="Gửi file / thư mục" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-paperclip text-sm"></i></button>
           <button onclick="openLinkModal()" title="Gửi link kèm xem trước" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-link text-sm"></i></button>
           <button onclick="openCardModal()" title="Gửi danh thiếp Zalo" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-regular fa-address-card text-sm"></i></button>
           <button onclick="openCallModal()" title="Thêm box cuộc gọi thoại / video" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-phone-volume text-sm"></i></button>
           <button onclick="openSystemMsgModal()" title="Thêm thông báo hệ thống" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-bullhorn text-sm"></i></button>
         </div>
         <div class="h-4 w-px bg-slate-200 shrink-0"></div>
-        <!-- Sender selector chips -->
         <div id="sender-selector-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5"></div>
-        <!-- Seen toggle -->
         <button id="btn-seen-toggle" onclick="toggleRoomSeen()" title="Bật/Tắt trạng thái Đã xem" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 border transition">
           <i class="fa-solid fa-check-double text-[10px]"></i>
           <span id="btn-seen-label">Đã xem</span>
@@ -277,6 +272,22 @@
         <!-- Room Summary -->
         <section id="right-room-summary" class="flex flex-col items-center text-center space-y-2 pb-4 border-b border-slate-100"></section>
 
+        <!-- Account & Cloud Sync -->
+        <section>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-shield text-zalo-blue"></i> Tài khoản & Lưu Profile
+            </h3>
+            <span id="auth-sync-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Chưa đăng nhập</span>
+          </div>
+          <div id="auth-panel-box" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2 text-xs">
+            <p class="text-[11px] text-slate-500 leading-relaxed">Đăng nhập hoặc tạo tài khoản để tự động lưu lại danh sách profile nhân vật của bạn.</p>
+            <button onclick="openAuthModal('login')" class="w-full py-2 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-lg transition">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i> Đăng nhập / Đăng ký
+            </button>
+          </div>
+        </section>
+
         <!-- Seen Toggle per Character -->
         <section>
           <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
@@ -318,6 +329,55 @@
   </div>
 
   <!-- MODALS -->
+  <!-- Auth (Login / Register) Modal -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-auth-title" class="font-bold text-sm text-zalo-text">Đăng nhập tài khoản</h3>
+        <button onclick="closeModal('modal-auth')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-1.5 text-xs font-semibold rounded-lg bg-white text-zalo-blue shadow-sm transition">Đăng nhập</button>
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition">Tạo tài khoản</button>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input type="email" id="auth-email-input" placeholder="ban@example.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu (ít nhất 6 ký tự)</label>
+          <input type="password" id="auth-password-input" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
+        </div>
+        <div id="auth-error-msg" class="hidden text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-xl transition">
+          Đăng nhập
+        </button>
+        <div class="relative flex items-center justify-center py-0.5">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-2 text-[10px] text-slate-400 absolute">HOẶC</span>
+        </div>
+        <button type="button" onclick="window.handleGoogleAuth && window.handleGoogleAuth()" class="w-full py-2.5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fa-brands fa-google text-rose-500"></i> Tiếp tục với tài khoản Google
+        </button>
+        <p class="text-[10px] text-slate-400 text-center leading-relaxed">
+          Mỗi tài khoản có một kho lưu profile nhân vật riêng biệt.
+        </p>
+        <details class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <summary class="cursor-pointer font-semibold text-slate-600">Dùng dự án lưu trữ riêng (khi đưa lên GitHub Pages)</summary>
+          <div class="mt-2 space-y-2">
+            <p class="text-[10px] text-slate-500 leading-relaxed">Dán JSON cấu hình web từ Firebase Console rồi bấm Lưu để tự quản lý người dùng &amp; dữ liệu thật.</p>
+            <textarea id="custom-cloud-config-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full border border-slate-200 rounded-lg p-2 text-[10px] font-mono bg-white outline-none focus:border-zalo-blue"></textarea>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="window.saveCustomCloudConfig && window.saveCustomCloudConfig()" class="flex-1 py-1.5 text-[10px] font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg">Lưu &amp; kết nối lại</button>
+              <button type="button" onclick="window.clearCustomCloudConfig && window.clearCustomCloudConfig()" class="px-2.5 py-1.5 text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 rounded-lg">Xóa</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
   <!-- Add / Edit Character Modal -->
   <div id="modal-char" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden">
@@ -331,7 +391,7 @@
           <div id="char-avatar-preview" class="w-16 h-16 rounded-full overflow-hidden ring-2 ring-zalo-light flex items-center justify-center text-white font-bold text-xl bg-zalo-blue">M</div>
           <div class="w-full">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Link ảnh đại diện (URL)</label>
-            <input type="url" id="char-avatar-url" placeholder="https://..." oninput="previewCharAvatarUrl(this.value)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+            <input type="url" id="char-avatar-url" placeholder="https://..." oninput="previewCharAvatarUrl(this.value)" onpaste="setTimeout(() => previewCharAvatarUrl(this.value), 0)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
           </div>
           <button type="button" onclick="clearCharAvatar()" class="text-[10px] text-slate-400 hover:text-rose-500">Dùng ảnh chữ cái mặc định</button>
         </div>
@@ -709,54 +769,24 @@
       ],
       rooms: [
         {
-          id: 'r0',
-          type: 'dm',
-          name: 'Cloud của tôi',
-          isCloud: true,
-          pinned: true,
-          muted: false,
-          unread: 0,
-          listTime: '12 phút',
-          listStatus: '',
-          avatar: null,
-          subtitle: 'Lưu trữ dữ liệu cá nhân',
-          members: ['c1'],
-          seenBy: ['c1'],
-          messages: [
-            { id: 'cl1', type: 'text', senderId: 'c1', text: 'Ghi chú ý tưởng fic chương mới ✨', time: '19:40', status: 'seen', replyTo: null, reacted: false }
-          ]
+          id: 'r0', type: 'dm', name: 'Cloud của tôi', isCloud: true, pinned: true, muted: false, unread: 0,
+          listTime: '12 phút', listStatus: '', avatar: null, subtitle: 'Lưu trữ dữ liệu cá nhân',
+          members: ['c1'], seenBy: ['c1'],
+          messages: [{ id: 'cl1', type: 'text', senderId: 'c1', text: 'Ghi chú ý tưởng fic chương mới ✨', time: '19:40', status: 'seen', replyTo: null, reacted: false }]
         },
         {
-          id: 'r1',
-          type: 'dm',
-          name: '',
-          pinned: false,
-          muted: false,
-          unread: 0,
-          listTime: '',
-          listStatus: 'Chưa gửi',
-          avatar: null,
-          subtitle: 'Truy cập 5 giờ trước',
-          members: ['c1', 'c2'],
-          seenBy: ['c2'],
+          id: 'r1', type: 'dm', name: '', pinned: false, muted: false, unread: 0,
+          listTime: '', listStatus: 'Chưa gửi', avatar: null, subtitle: 'Truy cập 5 giờ trước',
+          members: ['c1', 'c2'], seenBy: ['c2'],
           messages: [
             { id: 'm1', type: 'system', text: 'Hôm nay', time: '' },
             { id: 'm2', type: 'text', senderId: 'c1', text: 'Nhấn vào khung hình nha', time: '19:51', status: 'seen', replyTo: null, reacted: false },
           ]
         },
         {
-          id: 'r2',
-          type: 'group',
-          name: 'Hội 3 đứa hay thức khuya',
-          pinned: false,
-          muted: true,
-          unread: 5,
-          listTime: '4 phút',
-          listStatus: '',
-          avatar: null,
-          subtitle: '',
-          members: ['c1', 'c2', 'c3'],
-          seenBy: ['c2', 'c3'],
+          id: 'r2', type: 'group', name: 'Hội 3 đứa hay thức khuya', pinned: false, muted: true, unread: 5,
+          listTime: '4 phút', listStatus: '', avatar: null, subtitle: '',
+          members: ['c1', 'c2', 'c3'], seenBy: ['c2', 'c3'],
           messages: [
             { id: 'gm1', type: 'system', text: 'Minh đã tạo nhóm này', time: '' },
             { id: 'gm2', type: 'text', senderId: 'c3', text: 'Ủa alo mai có kiểm tra không mọi người', time: '19:45', status: 'seen', replyTo: null, reacted: false },
@@ -804,9 +834,7 @@
       if (!wrapper) return;
       const shouldHide = typeof forceShow === 'boolean' ? !forceShow : !wrapper.classList.contains('hidden');
       wrapper.classList.toggle('hidden', shouldHide);
-      if (icon) {
-        icon.className = shouldHide ? 'fa-regular fa-eye text-[10px]' : 'fa-regular fa-eye-slash text-[10px]';
-      }
+      if (icon) icon.className = shouldHide ? 'fa-regular fa-eye text-[10px]' : 'fa-regular fa-eye-slash text-[10px]';
     }
 
     function toggleComposerToolbar(forceShow) {
@@ -1139,127 +1167,75 @@
     function handleInputKeydown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
 
     function sendMessage() {
-      const r = getRoom(state.activeRoomId);
-      const inp = document.getElementById('msg-input');
-      const txt = inp.value.trim();
+      const r = getRoom(state.activeRoomId), inp = document.getElementById('msg-input'), txt = inp.value.trim();
       if (!r || !txt) return;
       r.messages.push({ id: uid('m'), type: 'text', senderId: state.composerSenderId, text: txt, time: nowTime(), status: 'seen', replyTo: state.replyToId, reacted: false });
       inp.value = ''; inp.style.height = 'auto'; clearReply(); renderMessages(); renderChatList(); scrollToBottom();
     }
 
     function sendSticker(emoji) {
-      const r = getRoom(state.activeRoomId);
-      if (!r) return;
+      const r = getRoom(state.activeRoomId); if (!r) return;
       r.messages.push({ id: uid('m'), type: 'sticker', senderId: state.composerSenderId, text: emoji, time: nowTime(), status: 'seen', replyTo: state.replyToId });
       clearReply(); toggleEmojiPicker(false); renderMessages(); scrollToBottom();
     }
-
-    function toggleEmojiPicker(force) {
-      const el = document.getElementById('emoji-picker');
-      el.classList.toggle('hidden', typeof force === 'boolean' ? !force : !el.classList.contains('hidden'));
-    }
-
+    function toggleEmojiPicker(force) { const el = document.getElementById('emoji-picker'); el.classList.toggle('hidden', typeof force === 'boolean' ? !force : !el.classList.contains('hidden')); }
     function setReply(id) {
-      const r = getRoom(state.activeRoomId);
-      const t = r?.messages.find(m => m.id === id);
-      if (!t) return;
-      state.replyToId = id;
-      document.getElementById('reply-preview-sender').textContent = getChar(t.senderId).name;
+      const t = getRoom(state.activeRoomId)?.messages.find(m => m.id === id); if (!t) return;
+      state.replyToId = id; document.getElementById('reply-preview-sender').textContent = getChar(t.senderId).name;
       document.getElementById('reply-preview-text').textContent = t.type === 'image' ? '[Hình ảnh]' : t.text;
-      document.getElementById('reply-preview-bar').classList.remove('hidden');
-      document.getElementById('msg-input').focus();
+      document.getElementById('reply-preview-bar').classList.remove('hidden'); document.getElementById('msg-input').focus();
     }
     function clearReply() { state.replyToId = null; document.getElementById('reply-preview-bar').classList.add('hidden'); }
-
+    function cycleMessageStatus(msgId) {
+      const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === msgId); if (!m) return;
+      const order = ['sent', 'received', 'seen'];
+      m.status = order[(order.indexOf(m.status || 'seen') + 1) % order.length];
+      renderMessages();
+    }
     function moveMessage(id, dir) {
-      const r = getRoom(state.activeRoomId);
-      if (!r) return;
+      const r = getRoom(state.activeRoomId); if (!r) return;
       const i = r.messages.findIndex(m => m.id === id), t = i + dir;
       if (i < 0 || t < 0 || t >= r.messages.length) return;
-      [r.messages[i], r.messages[t]] = [r.messages[t], r.messages[i]];
-      renderMessages();
+      [r.messages[i], r.messages[t]] = [r.messages[t], r.messages[i]]; renderMessages();
     }
-    function deleteMessage(id) {
-      const r = getRoom(state.activeRoomId);
-      if (!r) return;
-      r.messages = r.messages.filter(m => m.id !== id);
-      renderMessages();
-    }
-
+    function deleteMessage(id) { const r = getRoom(state.activeRoomId); if (!r) return; r.messages = r.messages.filter(m => m.id !== id); renderMessages(); }
     function openEditMsgModal(id) {
-      const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('edit-msg-id').value = m.id;
-      document.getElementById('edit-msg-text').value = m.text || '';
-      document.getElementById('edit-msg-time').value = m.time || '';
-      document.getElementById('edit-msg-status').value = m.status || 'seen';
+      const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === id); if (!m) return;
+      document.getElementById('edit-msg-id').value = m.id; document.getElementById('edit-msg-text').value = m.text || '';
+      document.getElementById('edit-msg-time').value = m.time || ''; document.getElementById('edit-msg-status').value = m.status || 'seen';
       openModal('modal-edit-msg');
     }
     function saveEditedMessage() {
-      const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === document.getElementById('edit-msg-id').value);
-      if (!m) return;
-      m.text = document.getElementById('edit-msg-text').value;
-      m.time = document.getElementById('edit-msg-time').value.trim();
-      m.status = document.getElementById('edit-msg-status').value;
+      const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === document.getElementById('edit-msg-id').value); if (!m) return;
+      m.text = document.getElementById('edit-msg-text').value; m.time = document.getElementById('edit-msg-time').value.trim(); m.status = document.getElementById('edit-msg-status').value;
       closeModal('modal-edit-msg'); renderMessages();
     }
 
-    function openImageModal() {
-      state.tempMsgImage = null;
-      document.getElementById('msg-image-file').value = '';
-      document.getElementById('msg-image-url').value = '';
-      document.getElementById('msg-image-caption').value = '';
-      document.getElementById('msg-image-preview-wrap').classList.add('hidden');
-      openModal('modal-image');
-    }
-    function handleImageFileSelect(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const rd = new FileReader();
-      rd.onload = () => { state.tempMsgImage = rd.result; document.getElementById('msg-image-preview').src = rd.result; document.getElementById('msg-image-preview-wrap').classList.remove('hidden'); };
-      rd.readAsDataURL(f);
-    }
+    function openImageModal() { state.tempMsgImage = null; document.getElementById('msg-image-file').value = ''; document.getElementById('msg-image-url').value = ''; document.getElementById('msg-image-caption').value = ''; document.getElementById('msg-image-preview-wrap').classList.add('hidden'); openModal('modal-image'); }
+    function handleImageFileSelect(e) { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { state.tempMsgImage = rd.result; document.getElementById('msg-image-preview').src = rd.result; document.getElementById('msg-image-preview-wrap').classList.remove('hidden'); }; rd.readAsDataURL(f); }
     function previewMsgImageUrl(u) { if (!u.trim()) return; state.tempMsgImage = u.trim(); document.getElementById('msg-image-preview').src = u.trim(); document.getElementById('msg-image-preview-wrap').classList.remove('hidden'); }
     function sendImageMessage() {
-      const r = getRoom(state.activeRoomId);
-      if (!r || !state.tempMsgImage) return showToast('Hãy chọn ảnh hoặc dán link trước!');
+      const r = getRoom(state.activeRoomId); if (!r || !state.tempMsgImage) return showToast('Hãy chọn ảnh hoặc dán link trước!');
       r.messages.push({ id: uid('m'), type: 'image', senderId: state.composerSenderId, image: state.tempMsgImage, text: document.getElementById('msg-image-caption').value.trim(), time: nowTime(), status: 'seen', replyTo: state.replyToId });
       closeModal('modal-image'); clearReply(); renderMessages(); scrollToBottom();
     }
-
     function handlePasteImage(e) {
-      const items = (e.clipboardData || window.clipboardData)?.items;
-      if (!items) return;
+      const items = (e.clipboardData || window.clipboardData)?.items; if (!items) return;
       for (const item of items) {
         if (item.type.includes('image')) {
-          e.preventDefault();
-          const rd = new FileReader();
-          rd.onload = () => {
-            state.tempMsgImage = rd.result;
-            document.getElementById('msg-image-preview').src = rd.result;
-            document.getElementById('msg-image-preview-wrap').classList.remove('hidden');
-            openModal('modal-image');
-            showToast('Đã dán ảnh từ clipboard!');
-          };
-          rd.readAsDataURL(item.getAsFile());
-          return;
+          e.preventDefault(); const rd = new FileReader();
+          rd.onload = () => { state.tempMsgImage = rd.result; document.getElementById('msg-image-preview').src = rd.result; document.getElementById('msg-image-preview-wrap').classList.remove('hidden'); openModal('modal-image'); showToast('Đã dán ảnh từ clipboard!'); };
+          rd.readAsDataURL(item.getAsFile()); return;
         }
       }
     }
     function handleModalPasteImage(e) {
-      const items = (e.clipboardData || window.clipboardData)?.items;
-      if (!items) return;
+      const items = (e.clipboardData || window.clipboardData)?.items; if (!items) return;
       for (const item of items) {
         if (item.type.includes('image')) {
-          e.preventDefault();
-          const rd = new FileReader();
-          rd.onload = () => {
-            state.tempMsgImage = rd.result;
-            document.getElementById('msg-image-preview').src = rd.result;
-            document.getElementById('msg-image-preview-wrap').classList.remove('hidden');
-            showToast('Đã dán ảnh thành công!');
-          };
-          rd.readAsDataURL(item.getAsFile());
-          return;
+          e.preventDefault(); const rd = new FileReader();
+          rd.onload = () => { state.tempMsgImage = rd.result; document.getElementById('msg-image-preview').src = rd.result; document.getElementById('msg-image-preview-wrap').classList.remove('hidden'); showToast('Đã dán ảnh thành công!'); };
+          rd.readAsDataURL(item.getAsFile()); return;
         }
       }
     }
@@ -1267,35 +1243,26 @@
     function openSystemMsgModal() { document.getElementById('system-msg-input').value = ''; openModal('modal-system'); }
     function sendSystemMessage() {
       const r = getRoom(state.activeRoomId), t = document.getElementById('system-msg-input').value.trim();
-      if (!r || !t) return;
-      r.messages.push({ id: uid('m'), type: 'system', text: t, time: '' });
+      if (!r || !t) return; r.messages.push({ id: uid('m'), type: 'system', text: t, time: '' });
       closeModal('modal-system'); renderMessages(); scrollToBottom();
     }
 
     let tempCallType = 'voice';
     function openCallModal() {
       if (!getRoom(state.activeRoomId)) return showToast('Hãy mở một đoạn chat trước nhé!');
-      selectCallType('voice');
-      document.getElementById('call-status-select').value = 'canceled';
-      onCallStatusChange();
-      openModal('modal-call');
+      selectCallType('voice'); document.getElementById('call-status-select').value = 'canceled'; onCallStatusChange(); openModal('modal-call');
     }
     function selectCallType(t) {
       tempCallType = t;
-      document.getElementById('call-type-voice').className = t === 'voice'
-        ? 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-zalo-light border-zalo-border text-zalo-blue'
-        : 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600';
-      document.getElementById('call-type-video').className = t === 'video'
-        ? 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-zalo-light border-zalo-border text-zalo-blue'
-        : 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600';
+      document.getElementById('call-type-voice').className = t === 'voice' ? 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-zalo-light border-zalo-border text-zalo-blue' : 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600';
+      document.getElementById('call-type-video').className = t === 'video' ? 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-zalo-light border-zalo-border text-zalo-blue' : 'py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600';
       onCallStatusChange();
     }
     function onCallStatusChange() {
       const key = document.getElementById('call-status-select').value;
       const isVideo = tempCallType === 'video';
       const typeText = isVideo ? 'Cuộc gọi video' : 'Cuộc gọi thoại';
-      const titleEl = document.getElementById('call-title-input');
-      const subEl = document.getElementById('call-sub-input');
+      const titleEl = document.getElementById('call-title-input'), subEl = document.getElementById('call-sub-input');
       if (key === 'canceled') { titleEl.value = 'Bạn đã hủy'; subEl.value = typeText; }
       else if (key === 'declined_me') { titleEl.value = 'Bạn đã từ chối'; subEl.value = typeText; }
       else if (key === 'missed') { titleEl.value = 'Bạn bị nhỡ'; subEl.value = typeText; }
@@ -1304,58 +1271,32 @@
       else if (key === 'outgoing') { titleEl.value = isVideo ? 'Cuộc gọi video đi' : 'Cuộc gọi thoại đi'; subEl.value = '0 phút 6 giây'; }
     }
     function sendCallMessage() {
-      const r = getRoom(state.activeRoomId);
-      if (!r) return;
-      const key = document.getElementById('call-status-select').value;
-      const title = document.getElementById('call-title-input').value.trim() || 'Cuộc gọi';
-      const sub = document.getElementById('call-sub-input').value.trim();
+      const r = getRoom(state.activeRoomId); if (!r) return;
       r.messages.push({
-        id: uid('m'),
-        type: 'call',
-        senderId: state.composerSenderId,
-        callType: tempCallType,
-        statusKey: key,
-        title,
-        sub,
-        time: nowTime(),
-        status: 'seen',
-        reacted: false
+        id: uid('m'), type: 'call', senderId: state.composerSenderId, callType: tempCallType,
+        statusKey: document.getElementById('call-status-select').value,
+        title: document.getElementById('call-title-input').value.trim() || 'Cuộc gọi',
+        sub: document.getElementById('call-sub-input').value.trim(),
+        time: nowTime(), status: 'seen', reacted: false
       });
-      closeModal('modal-call');
-      renderMessages();
-      renderChatList();
-      scrollToBottom();
+      closeModal('modal-call'); renderMessages(); renderChatList(); scrollToBottom();
     }
 
     function openCharModal(editId = null) {
-      const titleEl = document.getElementById('modal-char-title');
-      const idInput = document.getElementById('char-edit-id');
-      const nameInput = document.getElementById('char-name-input');
-      const urlInput = document.getElementById('char-avatar-url');
-
+      const titleEl = document.getElementById('modal-char-title'), idInput = document.getElementById('char-edit-id');
+      const nameInput = document.getElementById('char-name-input'), urlInput = document.getElementById('char-avatar-url');
       if (editId) {
-        const c = state.characters.find(x => x.id === editId);
-        if (!c) return;
-        titleEl.textContent = 'Chỉnh sửa nhân vật';
-        idInput.value = c.id;
-        nameInput.value = c.name || '';
-        state.tempCharColor = c.color || AVATAR_COLORS[0];
-        state.tempCharAvatar = c.avatar || null;
+        const c = state.characters.find(x => x.id === editId); if (!c) return;
+        titleEl.textContent = 'Chỉnh sửa nhân vật'; idInput.value = c.id; nameInput.value = c.name || '';
+        state.tempCharColor = c.color || AVATAR_COLORS[0]; state.tempCharAvatar = c.avatar || null;
         if (urlInput) urlInput.value = c.avatar || '';
       } else {
-        titleEl.textContent = 'Thêm nhân vật mới';
-        idInput.value = '';
-        nameInput.value = '';
-        state.tempCharColor = AVATAR_COLORS[state.characters.length % AVATAR_COLORS.length];
-        state.tempCharAvatar = null;
+        titleEl.textContent = 'Thêm nhân vật mới'; idInput.value = ''; nameInput.value = '';
+        state.tempCharColor = AVATAR_COLORS[state.characters.length % AVATAR_COLORS.length]; state.tempCharAvatar = null;
         if (urlInput) urlInput.value = '';
       }
-      renderCharColorPicker();
-      updateCharAvatarPreview();
-      openModal('modal-char');
-      setTimeout(() => nameInput.focus(), 50);
+      renderCharColorPicker(); updateCharAvatarPreview(); openModal('modal-char'); setTimeout(() => nameInput.focus(), 50);
     }
-
     function renderCharColorPicker() {
       document.getElementById('char-color-picker').innerHTML = AVATAR_COLORS.map(c => `<button type="button" onclick="state.tempCharColor='${c}'; renderCharColorPicker(); updateCharAvatarPreview();" class="w-7 h-7 rounded-full ${state.tempCharColor===c?'ring-2 ring-offset-2 ring-zalo-blue':''}" style="background:${c}"></button>`).join('');
     }
@@ -1364,30 +1305,49 @@
       if (state.tempCharAvatar) p.innerHTML = `<img src="${escapeHtml(state.tempCharAvatar)}" onerror="clearCharAvatar()" class="w-full h-full object-cover">`;
       else { p.style.background = state.tempCharColor; p.textContent = getInitials(document.getElementById('char-name-input').value.trim() || 'A'); }
     }
-    function previewCharAvatarUrl(url) {
-      const trimmed = (url || '').trim();
-      state.tempCharAvatar = trimmed || null;
-      updateCharAvatarPreview();
-    }
-    function clearCharAvatar() {
-      state.tempCharAvatar = null;
-      const urlInput = document.getElementById('char-avatar-url');
-      if (urlInput) urlInput.value = '';
-      updateCharAvatarPreview();
-    }
+    function previewCharAvatarUrl(url) { state.tempCharAvatar = (url || '').trim() || null; updateCharAvatarPreview(); }
+    function clearCharAvatar() { state.tempCharAvatar = null; const u = document.getElementById('char-avatar-url'); if (u) u.value = ''; updateCharAvatarPreview(); }
     function saveCharacter() {
       const id = document.getElementById('char-edit-id').value, name = document.getElementById('char-name-input').value.trim();
       if (!name) return showToast('Hãy nhập tên nhân vật!');
-      if (id) { const c = state.characters.find(x => x.id === id); if (c) { c.name = name; c.color = state.tempCharColor; c.avatar = state.tempCharAvatar; } }
-      else state.characters.push({ id: uid('c'), name, color: state.tempCharColor, avatar: state.tempCharAvatar });
+      if (id) {
+        const c = state.characters.find(x => x.id === id);
+        if (c) { c.name = name; c.color = state.tempCharColor; c.avatar = state.tempCharAvatar; if (typeof window.syncCharacterToCloud === 'function') window.syncCharacterToCloud(c); }
+      } else {
+        const newChar = { id: uid('c'), name, color: state.tempCharColor, avatar: state.tempCharAvatar };
+        state.characters.push(newChar);
+        if (typeof window.syncCharacterToCloud === 'function') window.syncCharacterToCloud(newChar);
+      }
       closeModal('modal-char'); renderAll();
     }
     function deleteCharacter(id) {
       if (state.characters.length <= 2) return showToast('Cần ít nhất 2 nhân vật!');
       state.characters = state.characters.filter(c => c.id !== id);
+      if (typeof window.deleteCharacterFromCloud === 'function') window.deleteCharacterFromCloud(id);
       if (state.currentUserId === id) state.currentUserId = state.characters[0].id;
       state.rooms.forEach(r => r.members = r.members.filter(mid => mid !== id));
       renderAll();
+    }
+
+    // Auth UI helpers
+    let currentAuthMode = 'login';
+    function openAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      openModal('modal-auth');
+    }
+    function switchAuthTab(mode) {
+      currentAuthMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('modal-auth-title').textContent = isLogin ? 'Đăng nhập tài khoản' : 'Tạo tài khoản mới';
+      document.getElementById('auth-submit-btn').textContent = isLogin ? 'Đăng nhập' : 'Đăng ký ngay';
+      document.getElementById('auth-tab-login').className = isLogin ? 'py-1.5 text-xs font-semibold rounded-lg bg-white text-zalo-blue shadow-sm transition' : 'py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition';
+      document.getElementById('auth-tab-register').className = !isLogin ? 'py-1.5 text-xs font-semibold rounded-lg bg-white text-zalo-blue shadow-sm transition' : 'py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition';
+    }
+    function submitAuthForm() {
+      const email = document.getElementById('auth-email-input').value.trim();
+      const password = document.getElementById('auth-password-input').value;
+      if (typeof window.handleEmailAuth === 'function') window.handleEmailAuth(currentAuthMode, email, password);
     }
 
     function openNewRoomModal(type) {
@@ -1466,14 +1426,10 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // =========================================================
-    // FILE, LINK & CONTACT CARD HELPERS
-    // =========================================================
     function linkifyText(text) {
       const escaped = escapeHtml(text || '');
       return escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="text-[#0068FF] underline decoration-[#0068FF]/60 hover:opacity-80">$1</a>');
     }
-
     function getFileIconSvg(type) {
       if (type === 'word') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#0078D4"/><path d="M24 2v10h10z" fill="#50A5E6"/><text x="18" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Inter,sans-serif">W</text></svg>`;
       if (type === 'excel') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#21A366"/><path d="M24 2v10h10z" fill="#55C48F"/><text x="18" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Inter,sans-serif">X</text></svg>`;
@@ -1484,14 +1440,12 @@
       if (type === 'md') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4FC3F7"/><path d="M24 2v10h10z" fill="#81D4FA"/><text x="18" y="28" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="Inter,sans-serif">MD</text></svg>`;
       return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4FD1C5"/><path d="M24 2v10h10z" fill="#81E6D9"/><circle cx="13" cy="21" r="2.2" fill="#fff"/><path d="M8 31l6-6 4 4 3-3 7 5H8z" fill="#fff"/></svg>`;
     }
-
     function highlightMdLine(line) {
       const esc = escapeHtml(line);
       if (/^\s*#/.test(line)) return `<span class="text-blue-600 font-semibold">${esc}</span>`;
       if (/^\s*&gt;/.test(esc)) return `<span class="text-emerald-700">${esc}</span>`;
       return esc.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">**$1**</strong>');
     }
-
     function renderFileBubbleHtml(m) {
       const statusHtml = m.fileStatus === 'canceled'
         ? `<span class="text-[11px] text-slate-600">Đã hủy</span><button type="button" onclick="showToast('Gửi lại file (trang trí)')" class="text-[11px] font-semibold text-zalo-blue ml-2">Gửi lại</button>`
@@ -1503,142 +1457,51 @@
           <button type="button" onclick="showToast('Mở thư mục (trang trí)')" class="w-7 h-7 rounded bg-white/70 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-white text-[11px]"><i class="fa-regular fa-folder"></i></button>
           <button type="button" onclick="showToast('Tải xuống (trang trí)')" class="w-7 h-7 rounded bg-white/70 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-white text-[11px]"><i class="fa-solid fa-download"></i></button>
         </div>`;
-
       let mdPreviewHtml = '';
       if (isMd && m.fileContent) {
-        const lines = m.fileContent.split('\n').slice(0, 8);
-        const rows = lines.map((ln, i) => `
+        const rows = m.fileContent.split('\n').slice(0, 8).map((ln, i) => `
           <div class="flex items-start leading-[1.45]">
             <span class="w-6 shrink-0 text-right pr-2 text-slate-400 select-none border-r border-slate-200 bg-slate-100/80">${i + 1}</span>
             <span class="pl-2.5 pr-2 whitespace-pre-wrap break-words flex-1 font-mono text-[11px] text-slate-800">${highlightMdLine(ln) || ' '}</span>
           </div>`).join('');
         mdPreviewHtml = `<div class="mb-2.5 rounded-lg border border-slate-200 bg-white overflow-hidden">${rows}</div>`;
       }
-
-      return `
-        <div class="${isMd ? 'min-w-[300px] max-w-[380px]' : 'min-w-[260px] max-w-[330px]'} py-0.5">
-          ${mdPreviewHtml}
-          <div class="flex items-center gap-2.5">
-            ${getFileIconSvg(m.fileType)}
-            <div class="flex-1 min-w-0">
-              <div class="text-[13px] font-semibold text-zalo-text truncate">${escapeHtml(m.fileName)}</div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(m.fileSize)}</span>
-                ${statusHtml}
-              </div>
-            </div>
-            ${rightIcons}
-          </div>
-        </div>`;
+      return `<div class="${isMd ? 'min-w-[300px] max-w-[380px]' : 'min-w-[260px] max-w-[330px]'} py-0.5">${mdPreviewHtml}<div class="flex items-center gap-2.5">${getFileIconSvg(m.fileType)}<div class="flex-1 min-w-0"><div class="text-[13px] font-semibold text-zalo-text truncate">${escapeHtml(m.fileName)}</div><div class="flex items-center gap-1.5 mt-0.5"><span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(m.fileSize)}</span>${statusHtml}</div></div>${rightIcons}</div></div>`;
     }
-
+    function renderLinkBubbleHtml(m) {
+      const safeUrl = escapeHtml(m.url || '#');
+      const domain = escapeHtml(m.domain || (m.url || '').replace(/^https?:\/\//, '').split('/')[0] || 'link');
+      const thumbHtml = m.thumb ? `<img src="${escapeHtml(m.thumb)}" alt="" onerror="this.style.display='none'" class="w-14 h-14 rounded-lg object-cover bg-slate-100 shrink-0">` : `<div class="w-14 h-14 rounded-lg bg-zalo-light text-zalo-blue flex items-center justify-center shrink-0"><i class="fa-solid fa-link text-lg"></i></div>`;
+      return `<div class="w-[270px] space-y-2"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-[12.5px] text-[#0068FF] underline break-all block">${safeUrl}</a><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 bg-white/85 border border-slate-200/80 rounded-xl p-2 hover:bg-white transition">${thumbHtml}<div class="flex-1 min-w-0"><div class="text-[12px] font-semibold text-zalo-text line-clamp-2">${escapeHtml(m.title || domain)}</div>${m.desc ? `<div class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">${escapeHtml(m.desc)}</div>` : ''}<div class="text-[10.5px] text-slate-400 truncate mt-1">${domain}</div></div></a></div>`;
+    }
     function renderCardBubbleHtml(m) {
-      const av = m.avatar
-        ? `<img src="${escapeHtml(m.avatar)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-white/70 shrink-0">`
-        : `<div class="w-11 h-11 rounded-full bg-white/25 ring-2 ring-white/70 flex items-center justify-center text-white font-bold text-base shrink-0">${escapeHtml(getInitials(m.name || 'A'))}</div>`;
-      return `
-        <div class="w-[270px] rounded-xl overflow-hidden shadow-sm border border-slate-200/80">
-          <div class="bg-gradient-to-br from-[#0068FF] to-[#0052CC] text-white px-3.5 py-3.5 flex items-center gap-3 relative overflow-hidden">
-            ${av}
-            <div class="flex-1 min-w-0 z-10">
-              <div class="font-bold text-[14px] leading-tight truncate">${escapeHtml(m.name || 'AB')}</div>
-              <div class="text-[12px] text-white/90 mt-0.5 truncate">${escapeHtml(m.phone || '0909038876')}</div>
-            </div>
-            <div class="w-11 h-11 bg-white rounded-md p-1 shrink-0 z-10 flex items-center justify-center">
-              <i class="fa-solid fa-qrcode text-slate-900 text-3xl leading-none"></i>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 bg-[#E8F1FD] divide-x divide-slate-300/70">
-            <button type="button" onclick="showToast('Gọi điện (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text hover:bg-white/40 transition">Gọi Điện</button>
-            <button type="button" onclick="showToast('Nhắn tin (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text hover:bg-white/40 transition">Nhắn Tin</button>
-          </div>
-        </div>`;
+      const av = m.avatar ? `<img src="${escapeHtml(m.avatar)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-white/70 shrink-0">` : `<div class="w-11 h-11 rounded-full bg-white/25 ring-2 ring-white/70 flex items-center justify-center text-white font-bold text-base shrink-0">${escapeHtml(getInitials(m.name || 'A'))}</div>`;
+      return `<div class="w-[270px] rounded-xl overflow-hidden shadow-sm border border-slate-200/80"><div class="bg-gradient-to-br from-[#0068FF] to-[#0052CC] text-white px-3.5 py-3.5 flex items-center gap-3">${av}<div class="flex-1 min-w-0"><div class="font-bold text-[14px] truncate">${escapeHtml(m.name || 'AB')}</div><div class="text-[12px] text-white/90 mt-0.5 truncate">${escapeHtml(m.phone || '0909038876')}</div></div><div class="w-11 h-11 bg-white rounded-md p-1 shrink-0 flex items-center justify-center"><i class="fa-solid fa-qrcode text-slate-900 text-3xl leading-none"></i></div></div><div class="grid grid-cols-2 bg-[#E8F1FD] divide-x divide-slate-300/70"><button type="button" onclick="showToast('Gọi điện (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text">Gọi Điện</button><button type="button" onclick="showToast('Nhắn tin (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text">Nhắn Tin</button></div></div>`;
     }
-
     function openFileModal() { if (!getRoom(state.activeRoomId)) return; onFileTypePreset(); openModal('modal-file'); }
     function onFileTypePreset() {
       const t = document.getElementById('file-type-select').value;
-      const presets = {
-        word: ['Slide Hiệp định Paris.docx', '436.83 KB'],
-        excel: ['INTERN DIARY.xlsx', '85.92 KB'],
-        pdf: ['Event.pdf', '508.28 KB'],
-        psd: ['26433686_valentin6.psd', '16.08 MB'],
-        zip: ['Hình.zip', '6.48 MB'],
-        folder: ['JOB', '344.97 MB'],
-        imagefile: ['cờ.png', '388.41 KB'],
-        md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'],
-      };
-      if (presets[t]) {
-        document.getElementById('file-name-input').value = presets[t][0];
-        document.getElementById('file-size-input').value = presets[t][1];
-      }
-      const mdGroup = document.getElementById('file-md-preview-group');
-      const mdInput = document.getElementById('file-content-input');
-      if (t === 'md') {
-        mdGroup.classList.remove('hidden');
-        if (!mdInput.value.trim()) {
-          mdInput.value = '# Deployment Guide - Lucky Wheel\n\n**Project:** Lucky Wheel Campaign\n**Release:** v1.0.0\n**Owner:** IT Development\n**Target:** Staging -> Production\n\n> Hướng dẫn giả lập cho dự án mẫu; không phải hướng dẫn triển khai production đã...';
-        }
-      } else {
-        mdGroup.classList.add('hidden');
-      }
+      const presets = { word: ['Slide Hiệp định Paris.docx', '436.83 KB'], excel: ['INTERN DIARY.xlsx', '85.92 KB'], pdf: ['Event.pdf', '508.28 KB'], psd: ['26433686_valentin6.psd', '16.08 MB'], zip: ['Hình.zip', '6.48 MB'], folder: ['JOB', '344.97 MB'], imagefile: ['cờ.png', '388.41 KB'], md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'] };
+      if (presets[t]) { document.getElementById('file-name-input').value = presets[t][0]; document.getElementById('file-size-input').value = presets[t][1]; }
+      document.getElementById('file-md-preview-group').classList.toggle('hidden', t !== 'md');
     }
     function sendFileMessage() {
       const r = getRoom(state.activeRoomId); if (!r) return;
       const fileType = document.getElementById('file-type-select').value;
-      r.messages.push({
-        id: uid('m'), type: 'file', senderId: state.composerSenderId,
-        fileType,
-        fileName: document.getElementById('file-name-input').value.trim() || 'Tai_lieu.docx',
-        fileSize: document.getElementById('file-size-input').value.trim() || '120 KB',
-        fileStatus: document.getElementById('file-status-select').value,
-        fileContent: fileType === 'md' ? document.getElementById('file-content-input').value : '',
-        time: nowTime(), status: 'seen', reacted: false
-      });
+      r.messages.push({ id: uid('m'), type: 'file', senderId: state.composerSenderId, fileType, fileName: document.getElementById('file-name-input').value.trim() || 'Tai_lieu.docx', fileSize: document.getElementById('file-size-input').value.trim() || '120 KB', fileStatus: document.getElementById('file-status-select').value, fileContent: fileType === 'md' ? document.getElementById('file-content-input').value : '', time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-file'); renderMessages(); renderChatList(); scrollToBottom();
     }
-
-    function openLinkModal() {
-      if (!getRoom(state.activeRoomId)) return;
-      document.getElementById('link-url-input').value = 'https://www.wattpad.com/user/donutstore';
-      document.getElementById('link-title-input').value = 'donutstore - Wattpad';
-      document.getElementById('link-desc-input').value = '2907 🐰🐥 tiệm bánh lười, nướng bánh hơi lâu và thi thoảng còn bị khét...';
-      document.getElementById('link-domain-input').value = 'www.wattpad.com';
-      document.getElementById('link-thumb-input').value = '';
-      openModal('modal-link');
-    }
+    function openLinkModal() { if (!getRoom(state.activeRoomId)) return; document.getElementById('link-url-input').value = 'https://www.wattpad.com/user/donutstore'; document.getElementById('link-title-input').value = 'donutstore - Wattpad'; document.getElementById('link-desc-input').value = '2907 🐰🐥 tiệm bánh lười...'; document.getElementById('link-domain-input').value = 'www.wattpad.com'; document.getElementById('link-thumb-input').value = ''; openModal('modal-link'); }
     function sendLinkMessage() {
       const r = getRoom(state.activeRoomId); if (!r) return;
-      const url = document.getElementById('link-url-input').value.trim();
-      if (!url) return showToast('Hãy nhập đường dẫn URL!');
-      r.messages.push({
-        id: uid('m'), type: 'link', senderId: state.composerSenderId,
-        url,
-        title: document.getElementById('link-title-input').value.trim(),
-        desc: document.getElementById('link-desc-input').value.trim(),
-        domain: document.getElementById('link-domain-input').value.trim(),
-        thumb: document.getElementById('link-thumb-input').value.trim(),
-        time: nowTime(), status: 'seen', reacted: false
-      });
+      const url = document.getElementById('link-url-input').value.trim(); if (!url) return showToast('Hãy nhập đường dẫn URL!');
+      r.messages.push({ id: uid('m'), type: 'link', senderId: state.composerSenderId, url, title: document.getElementById('link-title-input').value.trim(), desc: document.getElementById('link-desc-input').value.trim(), domain: document.getElementById('link-domain-input').value.trim(), thumb: document.getElementById('link-thumb-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-link'); renderMessages(); renderChatList(); scrollToBottom();
     }
-
-    function openCardModal() {
-      if (!getRoom(state.activeRoomId)) return;
-      document.getElementById('card-name-input').value = 'AB';
-      document.getElementById('card-phone-input').value = '0909038876';
-      document.getElementById('card-avatar-input').value = '';
-      openModal('modal-card');
-    }
+    function openCardModal() { if (!getRoom(state.activeRoomId)) return; document.getElementById('card-name-input').value = 'AB'; document.getElementById('card-phone-input').value = '0909038876'; document.getElementById('card-avatar-input').value = ''; openModal('modal-card'); }
     function sendCardMessage() {
       const r = getRoom(state.activeRoomId); if (!r) return;
-      r.messages.push({
-        id: uid('m'), type: 'card', senderId: state.composerSenderId,
-        name: document.getElementById('card-name-input').value.trim() || 'AB',
-        phone: document.getElementById('card-phone-input').value.trim() || '0909038876',
-        avatar: document.getElementById('card-avatar-input').value.trim(),
-        time: nowTime(), status: 'seen', reacted: false
-      });
+      r.messages.push({ id: uid('m'), type: 'card', senderId: state.composerSenderId, name: document.getElementById('card-name-input').value.trim() || 'AB', phone: document.getElementById('card-phone-input').value.trim() || '0909038876', avatar: document.getElementById('card-avatar-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-card'); renderMessages(); renderChatList(); scrollToBottom();
     }
 
@@ -1647,48 +1510,255 @@
       document.getElementById('char-name-input').addEventListener('input', updateCharAvatarPreview);
       renderAll();
 
-      // Resizable Conversation List Sidebar
       const sidebar = document.getElementById('chat-list-sidebar');
       const resizer = document.getElementById('sidebar-resizer');
       if (sidebar && resizer) {
-        let isResizing = false;
-        let startX = 0;
-        let startWidth = 0;
-
-        const onMove = (clientX) => {
-          if (!isResizing) return;
-          const nextWidth = Math.min(520, Math.max(200, startWidth + (clientX - startX)));
-          sidebar.style.width = `${nextWidth}px`;
-        };
-
-        resizer.addEventListener('mousedown', (e) => {
-          isResizing = true;
-          startX = e.clientX;
-          startWidth = sidebar.getBoundingClientRect().width;
-          document.body.style.cursor = 'col-resize';
-          document.body.style.userSelect = 'none';
-          e.preventDefault();
-        });
-
+        let isResizing = false, startX = 0, startWidth = 0;
+        const onMove = (clientX) => { if (isResizing) sidebar.style.width = `${Math.min(520, Math.max(200, startWidth + (clientX - startX)))}px`; };
+        resizer.addEventListener('mousedown', (e) => { isResizing = true; startX = e.clientX; startWidth = sidebar.getBoundingClientRect().width; document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none'; e.preventDefault(); });
         window.addEventListener('mousemove', (e) => onMove(e.clientX));
-        window.addEventListener('mouseup', () => {
-          if (!isResizing) return;
-          isResizing = false;
-          document.body.style.cursor = '';
-          document.body.style.userSelect = '';
-        });
-
-        resizer.addEventListener('touchstart', (e) => {
-          isResizing = true;
-          startX = e.touches[0].clientX;
-          startWidth = sidebar.getBoundingClientRect().width;
-        }, { passive: true });
-        window.addEventListener('touchmove', (e) => {
-          if (isResizing) onMove(e.touches[0].clientX);
-        }, { passive: true });
+        window.addEventListener('mouseup', () => { if (!isResizing) return; isResizing = false; document.body.style.cursor = ''; document.body.style.userSelect = ''; });
+        resizer.addEventListener('touchstart', (e) => { isResizing = true; startX = e.touches[0].clientX; startWidth = sidebar.getBoundingClientRect().width; }, { passive: true });
+        window.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
         window.addEventListener('touchend', () => { isResizing = false; });
       }
     });
+  </script>
+
+  <!-- Firebase Auth & Firestore Cloud Sync for Character Profiles -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'zalo-fic-studio';
+
+    function loadEffectiveFirebaseConfig() {
+      try {
+        const rawCustom = window.name && window.name.startsWith('ZALO_CFG:')
+          ? window.name.slice('ZALO_CFG:'.length)
+          : null;
+        if (rawCustom) {
+          const parsed = JSON.parse(rawCustom);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (_) {}
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (_) {}
+      }
+      return {
+      apiKey: "AIzaSyDBVTnTQVLtSQxGockyiDzUBlt6hui2M9I",
+      authDomain: "zalo-fic-de7ab.firebaseapp.com",
+      projectId: "zalo-fic-de7ab",
+      storageBucket: "zalo-fic-de7ab.firebasestorage.app",
+      messagingSenderId: "682593606618",
+      appId: "1:682593606618:web:ee9d5a3111b51f2b22bee3",
+      measurementId: "G-F9BEXVPD01"
+    };
+    }
+
+   const firebaseConfig = loadEffectiveFirebaseConfig() || DEFAULT_FIREBASE_CONFIG;
+
+    window.saveCustomCloudConfig = () => {
+      const errBox = document.getElementById('auth-error-msg');
+      const raw = (document.getElementById('custom-cloud-config-input')?.value || '').trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error('Thiếu apiKey hoặc projectId');
+        window.name = 'ZALO_CFG:' + JSON.stringify(parsed);
+        showToast('Đã lưu cấu hình riêng, đang tải lại...');
+        setTimeout(() => location.reload(), 500);
+      } catch (e) {
+        errBox.textContent = 'JSON cấu hình không hợp lệ: ' + (e.message || e);
+        errBox.classList.remove('hidden');
+      }
+    };
+
+    window.clearCustomCloudConfig = () => {
+      if (window.name && window.name.startsWith('ZALO_CFG:')) window.name = '';
+      showToast('Đã xóa cấu hình riêng, đang tải lại...');
+      setTimeout(() => location.reload(), 400);
+    };
+
+    function formatAuthError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        return 'Lỗi auth/operation-not-allowed: Phương thức đăng nhập này đang bị tắt trên dự án Firebase. Hãy bật Email/Password và Google trong Authentication > Sign-in method.';
+      }
+      if (code === 'auth/popup-blocked' || code === 'auth/unauthorized-domain') {
+        return 'Trình duyệt chặn popup hoặc domain chưa được cấp quyền. Hãy thêm <username>.github.io vào Authorized domains trên Firebase.';
+      }
+      return err?.message || 'Không thể xác thực tài khoản.';
+    }
+
+    if (firebaseConfig) {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      let currentUser = null;
+      let unsubscribeChars = null;
+
+      function updateAuthUI(user) {
+        const badge = document.getElementById('auth-sync-badge');
+        const box = document.getElementById('auth-panel-box');
+        const railDot = document.getElementById('rail-auth-dot');
+
+        if (user && !user.isAnonymous) {
+          if (railDot) railDot.classList.remove('hidden');
+          if (badge) { badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600'; badge.textContent = 'Đã đồng bộ'; }
+          if (box) {
+            box.innerHTML = `
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-zalo-blue text-white flex items-center justify-center text-xs font-bold shrink-0">
+                  ${escapeHtml((user.email || user.displayName || 'U').charAt(0).toUpperCase())}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-semibold text-zalo-text truncate">${escapeHtml(user.email || user.displayName || 'Tài khoản')}</div>
+                  <div class="text-[10px] text-slate-400">Đang lưu profile nhân vật thật</div>
+                </div>
+              </div>
+              <button onclick="window.handleLogout()" class="w-full py-1.5 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">Đăng xuất</button>`;
+          }
+        } else {
+          if (railDot) railDot.classList.add('hidden');
+          if (badge) { badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500'; badge.textContent = 'Chế độ khách'; }
+          if (box) {
+            box.innerHTML = `
+              <p class="text-[11px] text-slate-500 leading-relaxed">Đăng nhập Google hoặc tạo tài khoản để lưu thật danh sách profile nhân vật.</p>
+              <button onclick="openAuthModal('login')" class="w-full py-2 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-lg transition">
+                <i class="fa-solid fa-right-to-bracket mr-1"></i> Đăng nhập / Đăng ký
+              </button>`;
+          }
+        }
+      }
+
+      function subscribeCharacters(user) {
+        if (unsubscribeChars) { unsubscribeChars(); unsubscribeChars = null; }
+        if (!user || user.isAnonymous) return;
+
+        const charsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'characters');
+        unsubscribeChars = onSnapshot(charsCol, (snapshot) => {
+          const loaded = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.name) {
+              loaded.push({ id: docSnap.id, name: data.name, color: data.color || '#0091FF', avatar: data.avatar || null });
+            }
+          });
+          if (loaded.length > 0) {
+            state.characters = loaded;
+            if (!state.characters.some(c => c.id === state.currentUserId)) {
+              state.currentUserId = state.characters[0].id;
+              state.composerSenderId = state.characters[0].id;
+            }
+            renderAll();
+          } else {
+            state.characters.forEach((c) => window.syncCharacterToCloud(c));
+          }
+        }, (err) => console.error('Firestore read error:', err));
+      }
+
+      window.syncCharacterToCloud = async (charObj) => {
+        if (!currentUser || currentUser.isAnonymous || !charObj) return;
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'characters', charObj.id), {
+            name: charObj.name, color: charObj.color || '#0091FF', avatar: charObj.avatar || null
+          });
+        } catch (err) { console.error('Save char error:', err); }
+      };
+
+      window.deleteCharacterFromCloud = async (charId) => {
+        if (!currentUser || currentUser.isAnonymous || !charId) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'characters', charId));
+        } catch (err) { console.error('Delete char error:', err); }
+      };
+
+      window.handleEmailAuth = async (mode, email, password) => {
+        const errBox = document.getElementById('auth-error-msg');
+        errBox.classList.add('hidden');
+        if (!email || !password || password.length < 6) {
+          errBox.textContent = 'Vui lòng nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        try {
+          if (mode === 'register') {
+            await createUserWithEmailAndPassword(auth, email, password);
+            showToast('Tạo tài khoản thành công!');
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+            showToast('Đăng nhập thành công!');
+          }
+          closeModal('modal-auth');
+        } catch (err) {
+          errBox.textContent = formatAuthError(err);
+          errBox.classList.remove('hidden');
+        }
+      };
+
+      window.handleGoogleAuth = async () => {
+        const errBox = document.getElementById('auth-error-msg');
+        errBox.classList.add('hidden');
+        try {
+          await signInWithPopup(auth, new GoogleAuthProvider());
+          showToast('Đăng nhập Google thành công!');
+          closeModal('modal-auth');
+        } catch (err) {
+          errBox.textContent = formatAuthError(err);
+          errBox.classList.remove('hidden');
+        }
+      };
+
+      window.handleLogout = async () => {
+        try {
+          await signOut(auth);
+          await signInAnonymously(auth);
+          showToast('Đã đăng xuất');
+        } catch (err) { console.error(err); }
+      };
+
+      (async () => {
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (e) { console.error('Initial auth error:', e); }
+      })();
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        updateAuthUI(user);
+        subscribeCharacters(user);
+      });
+    } else {
+      window.handleEmailAuth = () => {
+        const errBox = document.getElementById('auth-error-msg');
+        errBox.textContent = 'Chưa có cấu hình lưu trữ đám mây. Hãy mở mục "Dùng dự án lưu trữ riêng" ở trên để dán cấu hình.';
+        errBox.classList.remove('hidden');
+      };
+      window.handleGoogleAuth = window.handleEmailAuth;
+    }
   </script>
 </body>
 </html>
