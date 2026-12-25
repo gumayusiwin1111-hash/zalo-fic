@@ -267,11 +267,7 @@
           <button onclick="sendSticker('🙄')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-xl text-2xl shrink-0">🙄</button>
         </div>
       </div>
-<!-- Mention (@tag) Suggestions Popover -->
-<div id="mention-picker" class="hidden bg-white border-t border-slate-200 max-h-44 overflow-y-auto thin-scroll shrink-0">
-  <div id="mention-list" class="divide-y divide-slate-100"></div>
-</div>
-      
+
       <!-- Bottom Message Composer Bar -->
       <div class="bg-white border-t border-slate-200 px-2 py-2 flex items-end gap-1.5 shrink-0">
         <button id="btn-show-composer-toolbar" onclick="toggleComposerToolbar(true)" title="Hiện thanh chọn người gửi" class="hidden p-2 text-slate-400 hover:text-zalo-blue rounded-full hover:bg-slate-100 transition shrink-0">
@@ -281,7 +277,7 @@
           <i class="fa-regular fa-face-smile text-lg"></i>
         </button>
         <div class="flex-1 bg-slate-100 rounded-2xl px-3 py-1.5 flex items-center gap-1 min-h-[38px]">
-          <textarea id="msg-input" rows="1" placeholder="Tin nhắn (gõ @ để tag nhân vật, Ctrl+V dán ảnh)..." onkeydown="handleInputKeydown(event)" onpaste="handlePasteImage(event)" oninput="autoGrow(this); handleMentionInput(this)" class="bg-transparent text-sm text-zalo-text placeholder-slate-400 flex-1 outline-none resize-none max-h-24 leading-5"></textarea>
+          <textarea id="msg-input" rows="1" placeholder="Tin nhắn (có thể Ctrl+V dán ảnh)..." onkeydown="handleInputKeydown(event)" onpaste="handlePasteImage(event)" oninput="autoGrow(this)" class="bg-transparent text-sm text-zalo-text placeholder-slate-400 flex-1 outline-none resize-none max-h-24 leading-5"></textarea>
         </div>
         <button onclick="openImageModal()" title="Chèn ảnh" class="p-2 text-slate-500 hover:text-zalo-blue rounded-full hover:bg-slate-100 transition shrink-0">
           <i class="fa-regular fa-image text-lg"></i>
@@ -762,7 +758,7 @@
             <option value="imagefile">File hình (.png/.jpg) — Xanh ngọc</option>
             <option value="md">Markdown (.md) — Xanh dương nhạt MD</option>
             <option value="ai">Adobe Illustrator (.ai) — Cam Ai</option>
-            <option value="autocad">AutoCAD (.dwg) — Hồng tím A</option>
+            <option value="autocad">AutoCAD (.dwg) — Hồng tím CAD</option>
           </select>
         </div>
         <div>
@@ -846,7 +842,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Số điện thoại</label>
-          <input type="text" id="card-phone-input" placeholder="VD: 0909038876" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+          <input type="text" id="card-phone-input" placeholder="VD: 090xxxxxxx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Link avatar (URL, tùy chọn)</label>
@@ -886,9 +882,9 @@
       tempGroupAvatar: null,
       tempMsgImage: null,
       characters: [
-        { id: 'c1', name: 'Nhân vật 1', color: '#0091FF', avatar: null },
-        { id: 'c2', name: 'Nhân vật 2', color: '#E11D48', avatar: null },
-        { id: 'c3', name: 'Nhân vật 3', color: '#059669', avatar: null },
+        { id: 'c1', name: 'Minh', color: '#0091FF', avatar: null },
+        { id: 'c2', name: 'Mẹ 👸❤️', color: '#E11D48', avatar: null },
+        { id: 'c3', name: 'Khánh', color: '#059669', avatar: null },
       ],
       rooms: [
         {
@@ -930,7 +926,7 @@
         {
           id: 'r2',
           type: 'group',
-          name: 'Group chat mẫu',
+          name: 'Hội 3 đứa hay thức khuya',
           pinned: false,
           muted: true,
           unread: 5,
@@ -942,9 +938,9 @@
           seenBy: ['c2', 'c3'],
           messages: [
             { id: 'gm1', type: 'system', text: 'Minh đã tạo nhóm này', time: '' },
-            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Bạn gõ tin nhắn vào đây, time: '19:45', status: 'seen', replyTo: null, reacted: false },
-            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hoặc gõ tin nhắn vào đây', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
-            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Nó sẽ hiện ra tin nhắn nhóm', time: '19:50', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Ủa alo mai có kiểm tra không mọi người', time: '19:45', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hình như không đâu, yên tâm ngủ đi', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
+            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Thật không đấy hay lại lừa nhau nữa 😂', time: '19:50', status: 'seen', replyTo: null, reacted: false },
           ]
         }
       ]
@@ -1404,7 +1400,7 @@
         } else if (m.type === 'sticker') {
           bodyHtml = `<div class="text-5xl leading-none py-1 select-none">${escapeHtml(m.text)}</div>`;
         } else {
-          bodyHtml = `<div class="text-[13px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${formatMentions(linkifyText(m.text))}</div>`;
+          bodyHtml = `<div class="text-[13px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
         }
 
         const isSticker = m.type === 'sticker';
@@ -1504,7 +1500,6 @@
     }
 
     function sendMessage() {
-      document.getElementById('mention-picker')?.classList.add('hidden');
       const room = getRoom(state.activeRoomId);
       const input = document.getElementById('msg-input');
       const text = input.value.trim();
@@ -2162,6 +2157,8 @@
       if (type === 'zip') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#8B5CF6"/><path d="M24 2v10h10z" fill="#B794F4"/><rect x="16" y="16" width="4" height="3" fill="#fff"/><rect x="16" y="21" width="4" height="3" fill="#fff"/><rect x="16" y="26" width="4" height="3" fill="#fff"/><rect x="16" y="31" width="4" height="3" fill="#fff"/></svg>`;
       if (type === 'folder') return `<svg class="w-10 h-9 shrink-0" viewBox="0 0 40 34"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6z" fill="#FBBF24"/><path d="M2 12h36v18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V12z" fill="#FCD34D"/></svg>`;
       if (type === 'md') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4FC3F7"/><path d="M24 2v10h10z" fill="#81D4FA"/><text x="18" y="28" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="Inter,sans-serif">MD</text></svg>`;
+      if (type === 'ai') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#FF9A00"/><path d="M24 2v10h10z" fill="#FFC266"/><text x="18" y="29" text-anchor="middle" fill="#330000" font-size="13" font-weight="700" font-family="Inter,sans-serif">Ai</text></svg>`;
+      if (type === 'autocad') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#D946EF"/><path d="M24 2v10h10z" fill="#E879F9"/><text x="18" y="28.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">CAD</text></svg>`;
       return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4FD1C5"/><path d="M24 2v10h10z" fill="#81E6D9"/><circle cx="13" cy="21" r="2.2" fill="#fff"/><path d="M8 31l6-6 4 4 3-3 7 5H8z" fill="#fff"/></svg>`;
     }
 
@@ -2242,7 +2239,7 @@
             ${av}
             <div class="flex-1 min-w-0 z-10">
               <div class="font-bold text-[13.5px] leading-tight truncate">${escapeHtml(m.name || 'AB')}</div>
-              <div class="text-[11.5px] text-white/90 mt-0.5 truncate">${escapeHtml(m.phone || '0909038876')}</div>
+              <div class="text-[11.5px] text-white/90 mt-0.5 truncate">${escapeHtml(m.phone || '090xxxxxxx')}</div>
             </div>
             <div class="w-10 h-10 bg-white rounded-md p-1 shrink-0 z-10 flex items-center justify-center">
               <i class="fa-solid fa-qrcode text-slate-900 text-2xl leading-none"></i>
@@ -2259,15 +2256,15 @@
     function onFileTypePreset() {
       const t = document.getElementById('file-type-select').value;
       const presets = {
-        word: ['Slide Hiệp định Paris.docx', '436.83 KB'],
-        excel: ['INTERN DIARY.xlsx', '85.92 KB'],
+        word: ['word.docx', '436.83 KB'],
+        excel: ['excel.xlsx', '85.92 KB'],
         pdf: ['Event.pdf', '508.28 KB'],
-        psd: ['26433686_valentin6.psd', '16.08 MB'],
+        psd: ['photoshop.psd', '16.08 MB'],
         zip: ['Hình.zip', '6.48 MB'],
         folder: ['JOB', '344.97 MB'],
         imagefile: ['cờ.png', '388.41 KB'],
         md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'],
-        ai:      { name: 'Thiet ke banner.ai', size: '12.4 MB' },
+        ai: { name: 'Thiet ke banner.ai', size: '12.4 MB' },
         autocad: { name: 'Ban ve mat bang.dwg', size: '8.75 MB' },
       };
       if (presets[t]) {
@@ -2328,7 +2325,7 @@
     function openCardModal() {
       if (!getRoom(state.activeRoomId)) return;
       document.getElementById('card-name-input').value = 'AB';
-      document.getElementById('card-phone-input').value = '0909038876';
+      document.getElementById('card-phone-input').value = '090xxxxxxx';
       document.getElementById('card-avatar-input').value = '';
       openModal('modal-card');
     }
@@ -2336,8 +2333,8 @@
       const r = getRoom(state.activeRoomId); if (!r) return;
       r.messages.push({
         id: uid('m'), type: 'card', senderId: state.composerSenderId,
-        name: document.getElementById('card-name-input').value.trim() || 'Tên',
-        phone: document.getElementById('card-phone-input').value.trim() || '0909xxxxxx',
+        name: document.getElementById('card-name-input').value.trim() || 'AB',
+        phone: document.getElementById('card-phone-input').value.trim() || '090xxxxxxx',
         avatar: document.getElementById('card-avatar-input').value.trim(),
         time: nowTime(), status: 'seen', reacted: false
       });
@@ -2603,81 +2600,6 @@
       };
       window.handleGoogleAuth = window.handleEmailAuth;
     }
-    function handleMentionInput(el) {
-  const picker = document.getElementById('mention-picker');
-  const list = document.getElementById('mention-list');
-  const room = typeof getRoom === 'function' ? getRoom(state.activeRoomId) : null;
-  if (!picker || !list) return;
-
-  const cursorPos = el.selectionStart ?? el.value.length;
-  const beforeCursor = el.value.slice(0, cursorPos);
-  const match = beforeCursor.match(/(?:^|\s)@([^\s@]*)$/);
-
-  if (!match) {
-    picker.classList.add('hidden');
-    return;
-  }
-
-  const keyword = match[1].toLowerCase();
-  const sourceChars = room && Array.isArray(room.members)
-    ? room.members.map(id => getChar(id)).filter(Boolean)
-    : (state.characters || []);
-
-  const candidates = sourceChars.filter(c =>
-    (c.name || '').toLowerCase().includes(keyword)
-  );
-
-  if (!candidates.length) {
-    picker.classList.add('hidden');
-    return;
-  }
-
-  list.innerHTML = candidates.map(c => `
-    <button type="button" onclick="insertMention('${escapeHtml(c.name)}')"
-      class="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 text-left text-xs text-slate-700">
-      <span class="font-semibold text-[#0068FF]">@${escapeHtml(c.name)}</span>
-    </button>
-  `).join('');
-
-  picker.classList.remove('hidden');
-}
-
-function insertMention(name) {
-  const input = document.getElementById('msg-input');
-  const picker = document.getElementById('mention-picker');
-  if (!input) return;
-
-  const cursorPos = input.selectionStart ?? input.value.length;
-  const before = input.value.slice(0, cursorPos).replace(/@([^\s@]*)$/, `@${name} `);
-  const after = input.value.slice(cursorPos);
-
-  input.value = before + after;
-  input.focus();
-  input.setSelectionRange(before.length, before.length);
-  if (picker) picker.classList.add('hidden');
-  if (typeof autoGrow === 'function') autoGrow(input);
-}
-
-function formatMentions(htmlText) {
-  if (!htmlText) return '';
-  const names = (state.characters || [])
-    .map(c => c.name)
-    .filter(Boolean)
-    .sort((a, b) => b.length - a.length);
-
-  if (!names.length) return htmlText;
-
-  return htmlText.split(/(<[^>]+>)/g).map(part => {
-    if (part.startsWith('<')) return part;
-    let out = part;
-    for (const name of names) {
-      const safe = escapeHtml(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`(^|[\\s(>])(@${safe})(?=$|[\\s.,!?;:<)])`, 'g');
-      out = out.replace(re, '$1<span style="color:#0068FF;font-weight:600;">$2</span>');
-    }
-    return out;
-  }).join('');
-}
   </script>
 </body>
 </html>
