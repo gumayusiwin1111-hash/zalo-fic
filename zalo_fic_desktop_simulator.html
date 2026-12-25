@@ -736,7 +736,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Số điện thoại</label>
-          <input type="text" id="card-phone-input" placeholder="VD: 0909038876" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+          <input type="text" id="card-phone-input" placeholder="VD: 090xxxxxxx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Link avatar (URL, tùy chọn)</label>
@@ -765,9 +765,9 @@
       tempGroupAvatar: null,
       tempMsgImage: null,
       characters: [
-        { id: 'c1', name: 'Minh', color: '#0091FF', avatar: null },
-        { id: 'c2', name: 'Mẹ 👸❤️', color: '#E11D48', avatar: null },
-        { id: 'c3', name: 'Khánh', color: '#059669', avatar: null },
+        { id: 'c1', name: 'Nhân vật 2', color: '#0091FF', avatar: null },
+        { id: 'c2', name: 'Nhân vật 1', color: '#E11D48', avatar: null },
+        { id: 'c3', name: 'Nhân vật 3', color: '#059669', avatar: null },
       ],
       rooms: [
         {
@@ -791,9 +791,9 @@
           members: ['c1', 'c2', 'c3'], seenBy: ['c2', 'c3'],
           messages: [
             { id: 'gm1', type: 'system', text: 'Minh đã tạo nhóm này', time: '' },
-            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Ủa alo mai có kiểm tra không mọi người', time: '19:45', status: 'seen', replyTo: null, reacted: false },
-            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Hình như không đâu, yên tâm ngủ đi', time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
-            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Thật không đấy hay lại lừa nhau nữa 😂', time: '19:50', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm2', type: 'text', senderId: 'c3', text: 'Tin nhắn mẫu 1', time: '19:45', status: 'seen', replyTo: null, reacted: false },
+            { id: 'gm3', type: 'text', senderId: 'c2', text: 'Tin nhắn mẫu 2, time: '19:48', status: 'seen', replyTo: 'gm2', reacted: true },
+            { id: 'gm4', type: 'text', senderId: 'c1', text: 'Tin nhẵn mẫu 3', time: '19:50', status: 'seen', replyTo: null, reacted: false },
           ]
         }
       ]
@@ -1442,7 +1442,6 @@
       if (type === 'md') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4FC3F7"/><path d="M24 2v10h10z" fill="#81D4FA"/><text x="18" y="28" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="Inter,sans-serif">MD</text></svg>`;
       if (type === 'ai') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#FF9A00"/><path d="M24 2v10h10z" fill="#FFC266"/><text x="18" y="29" text-anchor="middle" fill="#330000" font-size="13" font-weight="700" font-family="Inter,sans-serif">Ai</text></svg>`;
       if (type === 'autocad') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#D946EF"/><path d="M24 2v10h10z" fill="#E879F9"/><text x="18" y="28.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">CAD</text></svg>`;
-      
       return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4FD1C5"/><path d="M24 2v10h10z" fill="#81E6D9"/><circle cx="13" cy="21" r="2.2" fill="#fff"/><path d="M8 31l6-6 4 4 3-3 7 5H8z" fill="#fff"/></svg>`;
     }
     function highlightMdLine(line) {
@@ -1481,12 +1480,12 @@
     }
     function renderCardBubbleHtml(m) {
       const av = m.avatar ? `<img src="${escapeHtml(m.avatar)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-white/70 shrink-0">` : `<div class="w-11 h-11 rounded-full bg-white/25 ring-2 ring-white/70 flex items-center justify-center text-white font-bold text-base shrink-0">${escapeHtml(getInitials(m.name || 'A'))}</div>`;
-      return `<div class="w-[270px] rounded-xl overflow-hidden shadow-sm border border-slate-200/80"><div class="bg-gradient-to-br from-[#0068FF] to-[#0052CC] text-white px-3.5 py-3.5 flex items-center gap-3">${av}<div class="flex-1 min-w-0"><div class="font-bold text-[14px] truncate">${escapeHtml(m.name || 'AB')}</div><div class="text-[12px] text-white/90 mt-0.5 truncate">${escapeHtml(m.phone || '0909038876')}</div></div><div class="w-11 h-11 bg-white rounded-md p-1 shrink-0 flex items-center justify-center"><i class="fa-solid fa-qrcode text-slate-900 text-3xl leading-none"></i></div></div><div class="grid grid-cols-2 bg-[#E8F1FD] divide-x divide-slate-300/70"><button type="button" onclick="showToast('Gọi điện (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text">Gọi Điện</button><button type="button" onclick="showToast('Nhắn tin (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text">Nhắn Tin</button></div></div>`;
+      return `<div class="w-[270px] rounded-xl overflow-hidden shadow-sm border border-slate-200/80"><div class="bg-gradient-to-br from-[#0068FF] to-[#0052CC] text-white px-3.5 py-3.5 flex items-center gap-3">${av}<div class="flex-1 min-w-0"><div class="font-bold text-[14px] truncate">${escapeHtml(m.name || 'AB')}</div><div class="text-[12px] text-white/90 mt-0.5 truncate">${escapeHtml(m.phone || '090xxxxxxx')}</div></div><div class="w-11 h-11 bg-white rounded-md p-1 shrink-0 flex items-center justify-center"><i class="fa-solid fa-qrcode text-slate-900 text-3xl leading-none"></i></div></div><div class="grid grid-cols-2 bg-[#E8F1FD] divide-x divide-slate-300/70"><button type="button" onclick="showToast('Gọi điện (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text">Gọi Điện</button><button type="button" onclick="showToast('Nhắn tin (trang trí)')" class="py-2 text-[12.5px] font-semibold text-zalo-text">Nhắn Tin</button></div></div>`;
     }
     function openFileModal() { if (!getRoom(state.activeRoomId)) return; onFileTypePreset(); openModal('modal-file'); }
     function onFileTypePreset() {
       const t = document.getElementById('file-type-select').value;
-      const presets = { word: ['Slide Hiệp định Paris.docx', '436.83 KB'], excel: ['INTERN DIARY.xlsx', '85.92 KB'], pdf: ['Event.pdf', '508.28 KB'], psd: ['26433686_valentin6.psd', '16.08 MB'], zip: ['Hình.zip', '6.48 MB'], folder: ['JOB', '344.97 MB'], imagefile: ['cờ.png', '388.41 KB'], md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'], ai: ['Thiet ke banner.ai', '2.56 MB'], autocad: ['Ban ve mat bang.dwg', '8.75 MB'] };
+      const presets = { word: ['Tài liệu.docx', '436.83 KB'], excel: ['File excel.xlsx', '85.92 KB'], pdf: ['Event.pdf', '508.28 KB'], psd: ['26433686_valentin6.psd', '16.08 MB'], zip: ['Hình.zip', '6.48 MB'], folder: ['JOB', '344.97 MB'], imagefile: ['cờ.png', '388.41 KB'], md: ['Deployment_Guide_LuckyWheel_Sample.md', '1.41 KB'], ai: ['Thiet ke banner.ai', '12.4 MB'], autocad: ['Ban ve mat bang.dwg', '8.75 MB'] };
       if (presets[t]) { document.getElementById('file-name-input').value = presets[t][0]; document.getElementById('file-size-input').value = presets[t][1]; }
       document.getElementById('file-md-preview-group').classList.toggle('hidden', t !== 'md');
     }
@@ -1503,10 +1502,10 @@
       r.messages.push({ id: uid('m'), type: 'link', senderId: state.composerSenderId, url, title: document.getElementById('link-title-input').value.trim(), desc: document.getElementById('link-desc-input').value.trim(), domain: document.getElementById('link-domain-input').value.trim(), thumb: document.getElementById('link-thumb-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-link'); renderMessages(); renderChatList(); scrollToBottom();
     }
-    function openCardModal() { if (!getRoom(state.activeRoomId)) return; document.getElementById('card-name-input').value = 'AB'; document.getElementById('card-phone-input').value = '0909038876'; document.getElementById('card-avatar-input').value = ''; openModal('modal-card'); }
+    function openCardModal() { if (!getRoom(state.activeRoomId)) return; document.getElementById('card-name-input').value = 'AB'; document.getElementById('card-phone-input').value = '090xxxxxxx'; document.getElementById('card-avatar-input').value = ''; openModal('modal-card'); }
     function sendCardMessage() {
       const r = getRoom(state.activeRoomId); if (!r) return;
-      r.messages.push({ id: uid('m'), type: 'card', senderId: state.composerSenderId, name: document.getElementById('card-name-input').value.trim() || 'AB', phone: document.getElementById('card-phone-input').value.trim() || '0909038876', avatar: document.getElementById('card-avatar-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
+      r.messages.push({ id: uid('m'), type: 'card', senderId: state.composerSenderId, name: document.getElementById('card-name-input').value.trim() || 'AB', phone: document.getElementById('card-phone-input').value.trim() || '090xxxxxxx', avatar: document.getElementById('card-avatar-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-card'); renderMessages(); renderChatList(); scrollToBottom();
     }
 
