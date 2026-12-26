@@ -107,6 +107,11 @@
     .group-collage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; overflow: hidden; border-radius: 50%; background: #fff; flex-shrink: 0; }
     .group-collage > span { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; background-size: cover; background-position: center; color: #fff; font-size: 9px; font-weight: 700; line-height: 1; }
     .group-collage.n2 > span, .group-collage.n3 > span:first-child { grid-row: span 2; }
+
+    /* Nút tim trống chỉ hiện khi rê chuột vào tin nhắn; tin đã có cảm xúc thì luôn hiện */
+    .react-empty { opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+    .msg-row:hover .react-empty, .msg-row:focus-within .react-empty { opacity: 1; pointer-events: auto; }
+    @media (hover: none) { .msg-row { cursor: pointer; } } /* cảm ứng: chạm vào tin để hiện */
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
@@ -809,6 +814,16 @@
     const AVATAR_COLORS = ['#0068FF', '#E11D48', '#7C3AED', '#059669', '#D97706', '#0891B2', '#4F46E5'];
     const QUICK_EMOJIS = ['😂', '🥰', '😭', '🥺', '😍', '🤣', '😘', '😊', '🙄', '😳', '😏', '😔', '😤', '❤️', '🔥', '👍'];
 
+    const ZALO_REACTIONS = [
+      { key: 'heart', emoji: '❤️', label: 'Thả tim' },
+      { key: 'like', emoji: '👍', label: 'Thích' },
+      { key: 'haha', emoji: '😂', label: 'Cười' },
+      { key: 'wow', emoji: '😮', label: 'Ngạc nhiên' },
+      { key: 'cry', emoji: '😭', label: 'Khóc' },
+      { key: 'angry', emoji: '😠', label: 'Tức giận' }
+    ];
+    let openReactionMsgId = null;
+
     let state = {
       currentUserId: 'c1',
       activeRoomId: 'r2',
@@ -1238,11 +1253,30 @@
     }
 
     function toggleReaction(msgId) {
-      const r = getRoom(state.activeRoomId);
-      const m = r?.messages.find(x => x.id === msgId);
-      if (m) { m.reacted = !m.reacted; renderMessages(); }
+      openReactionMsgId = (openReactionMsgId === msgId) ? null : msgId;
+      renderMessages();
+    }
+
+    function setReaction(msgId, reactionKey) {
+      const room = getRoom(state.activeRoomId);
+      const m = room && room.messages.find(x => x.id === msgId);
+      if (!m) return;
+      if (!reactionKey || m.reaction === reactionKey) {
+        m.reaction = null;
+        m.reacted = false;
+      } else {
+        m.reaction = reactionKey;
+        m.reacted = true;
+      }
+      openReactionMsgId = null;
+      renderMessages();
       if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
+
+    // Bấm ra ngoài thì đóng bảng cảm xúc
+    document.addEventListener('click', () => {
+      if (openReactionMsgId) { openReactionMsgId = null; renderMessages(); }
+    });
 
     function renderMessages() {
       const r = getRoom(state.activeRoomId);
@@ -1318,7 +1352,23 @@
         const isSticker = m.type === 'sticker';
         const isCall = m.type === 'call';
         const isCard = m.type === 'card';
-        const heartBtn = (!isSticker && !isCall) ? `<button onclick="toggleReaction('${m.id}')" class="absolute -bottom-2 -right-1 w-5 h-5 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-[9px] ${m.reacted?'text-rose-500':'text-slate-400'}"><i class="${m.reacted?'fa-solid':'fa-regular'} fa-heart"></i></button>` : '';
+        const activeReactionKey = m.reaction || (m.reacted ? 'heart' : null);
+        const activeReactionObj = activeReactionKey ? ZALO_REACTIONS.find(r => r.key === activeReactionKey) : null;
+        const reactionPopupHtml = openReactionMsgId === m.id ? `
+          <div onclick="event.stopPropagation()" class="absolute bottom-7 ${isMe ? 'right-0' : 'left-0'} z-40 flex items-center gap-1 bg-white rounded-full px-2 py-1 shadow-xl border border-slate-200/80 whitespace-nowrap">
+            ${ZALO_REACTIONS.map(r => `
+              <button type="button" onclick="setReaction('${m.id}', '${r.key}')" title="${r.label}" class="w-7 h-7 rounded-full flex items-center justify-center text-[17px] leading-none hover:scale-125 hover:bg-slate-100 transition ${activeReactionKey === r.key ? 'bg-zalo-light ring-1 ring-zalo-blue/40' : ''}">${r.emoji}</button>
+            `).join('')}
+          </div>` : '';
+
+        const heartBtn = (!isSticker && !isCall) ? `
+          <div class="react-wrap absolute -bottom-2.5 -right-1.5 z-20 ${activeReactionObj || openReactionMsgId === m.id ? '' : 'react-empty'}" ${activeReactionObj ? '' : 'data-html2canvas-ignore="true"'}>
+            ${reactionPopupHtml}
+            <button type="button" onclick="event.stopPropagation(); toggleReaction('${m.id}')" title="Chọn cảm xúc" class="w-6 h-6 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center transition hover:scale-110 ${activeReactionObj ? 'text-[12px]' : 'text-[10px] text-slate-400'}">
+              ${activeReactionObj ? activeReactionObj.emoji : '<i class="fa-regular fa-heart"></i>'}
+            </button>
+          </div>` : '';
+
         const actionBar = `
           <div class="msg-actions flex items-center gap-1 shrink-0 self-center">
             <button onclick="setReply('${m.id}')" title="Trả lời" class="w-6 h-6 rounded-full bg-white text-slate-500 hover:text-zalo-blue shadow-sm text-[10px] flex items-center justify-center"><i class="fa-solid fa-reply"></i></button>
@@ -1350,7 +1400,7 @@
           <div class="msg-row flex flex-col ${isMe ? 'items-end' : 'items-start'}">
             <div class="flex items-end gap-2 max-w-[78%] ${isMe ? 'flex-row-reverse' : 'flex-row'}">
               ${!isMe ? (showAvatar ? `<div class="shrink-0 mb-0.5">${avatarHtml(sender,'w-8 h-8','text-xs')}</div>` : '<div class="w-8 shrink-0"></div>') : ''}
-              <div class="relative ${isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-xl rounded-tr-sm' : 'bubble-other rounded-xl rounded-tl-sm')} ${(isCall || isCard) ? 'p-0 overflow-hidden' : (m.type==='image'?'p-1.5 pb-2':'px-3 py-2')}">
+              <div class="relative ${isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-xl rounded-tr-sm' : 'bubble-other rounded-xl rounded-tl-sm')} ${isCard ? 'p-0' : isCall ? 'p-0 overflow-hidden' : (m.type==='image'?'p-1.5 pb-2':'px-3 py-2')}">
                 ${showName && !isCall && !isCard ? `<div class="text-[11px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
                 ${replyHtml}
                 ${bodyHtml}
