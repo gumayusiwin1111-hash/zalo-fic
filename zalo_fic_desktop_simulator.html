@@ -1178,17 +1178,19 @@
     function autoGrow(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 112) + 'px'; }
     function handleInputKeydown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
 
-    function sendMessage() {
+   function sendMessage() {
       const r = getRoom(state.activeRoomId), inp = document.getElementById('msg-input'), txt = inp.value.trim();
       if (!r || !txt) return;
       r.messages.push({ id: uid('m'), type: 'text', senderId: state.composerSenderId, text: txt, time: nowTime(), status: 'seen', replyTo: state.replyToId, reacted: false });
       inp.value = ''; inp.style.height = 'auto'; clearReply(); toggleMentionPicker(false); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function sendSticker(emoji) {
       const r = getRoom(state.activeRoomId); if (!r) return;
       r.messages.push({ id: uid('m'), type: 'sticker', senderId: state.composerSenderId, text: emoji, time: nowTime(), status: 'seen', replyTo: state.replyToId });
-      clearReply(); toggleEmojiPicker(false); renderMessages(); scrollToBottom();
+      clearReply(); toggleEmojiPicker(false); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
     function toggleEmojiPicker(force) { const el = document.getElementById('emoji-picker'); el.classList.toggle('hidden', typeof force === 'boolean' ? !force : !el.classList.contains('hidden')); }
     function setReply(id) {
@@ -1203,14 +1205,20 @@
       const order = ['sent', 'received', 'seen'];
       m.status = order[(order.indexOf(m.status || 'seen') + 1) % order.length];
       renderMessages();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
     function moveMessage(id, dir) {
       const r = getRoom(state.activeRoomId); if (!r) return;
       const i = r.messages.findIndex(m => m.id === id), t = i + dir;
       if (i < 0 || t < 0 || t >= r.messages.length) return;
       [r.messages[i], r.messages[t]] = [r.messages[t], r.messages[i]]; renderMessages();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
-    function deleteMessage(id) { const r = getRoom(state.activeRoomId); if (!r) return; r.messages = r.messages.filter(m => m.id !== id); renderMessages(); }
+    function deleteMessage(id) {
+      const r = getRoom(state.activeRoomId); if (!r) return;
+      r.messages = r.messages.filter(m => m.id !== id); renderMessages(); renderChatList();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
+    }
     function openEditMsgModal(id) {
       const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === id); if (!m) return;
       document.getElementById('edit-msg-id').value = m.id; document.getElementById('edit-msg-text').value = m.text || '';
@@ -1220,7 +1228,8 @@
     function saveEditedMessage() {
       const m = getRoom(state.activeRoomId)?.messages.find(x => x.id === document.getElementById('edit-msg-id').value); if (!m) return;
       m.text = document.getElementById('edit-msg-text').value; m.time = document.getElementById('edit-msg-time').value.trim(); m.status = document.getElementById('edit-msg-status').value;
-      closeModal('modal-edit-msg'); renderMessages();
+      closeModal('modal-edit-msg'); renderMessages(); renderChatList();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function openImageModal() { state.tempMsgImage = null; document.getElementById('msg-image-file').value = ''; document.getElementById('msg-image-url').value = ''; document.getElementById('msg-image-caption').value = ''; document.getElementById('msg-image-preview-wrap').classList.add('hidden'); openModal('modal-image'); }
@@ -1229,7 +1238,8 @@
     function sendImageMessage() {
       const r = getRoom(state.activeRoomId); if (!r || !state.tempMsgImage) return showToast('Hãy chọn ảnh hoặc dán link trước!');
       r.messages.push({ id: uid('m'), type: 'image', senderId: state.composerSenderId, image: state.tempMsgImage, text: document.getElementById('msg-image-caption').value.trim(), time: nowTime(), status: 'seen', replyTo: state.replyToId });
-      closeModal('modal-image'); clearReply(); renderMessages(); scrollToBottom();
+      closeModal('modal-image'); clearReply(); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
     function handlePasteImage(e) {
       const items = (e.clipboardData || window.clipboardData)?.items; if (!items) return;
@@ -1256,7 +1266,8 @@
     function sendSystemMessage() {
       const r = getRoom(state.activeRoomId), t = document.getElementById('system-msg-input').value.trim();
       if (!r || !t) return; r.messages.push({ id: uid('m'), type: 'system', text: t, time: '' });
-      closeModal('modal-system'); renderMessages(); scrollToBottom();
+      closeModal('modal-system'); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     let tempCallType = 'voice';
@@ -1292,6 +1303,7 @@
         time: nowTime(), status: 'seen', reacted: false
       });
       closeModal('modal-call'); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function openCharModal(editId = null) {
@@ -1384,6 +1396,7 @@
         const r = { id: uid('r'), type: 'group', name, avatar: null, subtitle: '', members: checked, seenBy: [], messages: [{ id: uid('m'), type: 'system', text: `${getChar(state.currentUserId).name} đã tạo nhóm "${name}"`, time: '' }] };
         state.rooms.unshift(r); closeModal('modal-new-room'); openRoom(r.id);
       }
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function openRoomSettingsModal() {
@@ -1409,11 +1422,13 @@
         r.avatar = state.tempGroupAvatar; r.members = members;
       }
       closeModal('modal-room-settings'); renderAll();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
     function deleteCurrentRoom() {
       state.rooms = state.rooms.filter(r => r.id !== state.activeRoomId);
       state.activeRoomId = state.rooms[0]?.id || null;
       closeModal('modal-room-settings'); renderAll();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     async function exportChatPNG() {
@@ -1671,6 +1686,8 @@
       getAuth,
       signInAnonymously,
       signInWithCustomToken,
+      setPersistence,
+      browserLocalPersistence,
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
@@ -1683,6 +1700,7 @@
       collection,
       doc,
       setDoc,
+      getDoc,
       deleteDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1704,13 +1722,13 @@
       }
       return {
       apiKey: "AIzaSyDBVTnTQVLtSQxGockyiDzUBlt6hui2M9I",
-      authDomain: "zalo-fic-de7ab.firebaseapp.com",
-      projectId: "zalo-fic-de7ab",
-      storageBucket: "zalo-fic-de7ab.firebasestorage.app",
-      messagingSenderId: "682593606618",
-      appId: "1:682593606618:web:ee9d5a3111b51f2b22bee3",
-      measurementId: "G-F9BEXVPD01"
-    };
+  authDomain: "zalo-fic-de7ab.firebaseapp.com",
+  projectId: "zalo-fic-de7ab",
+  storageBucket: "zalo-fic-de7ab.firebasestorage.app",
+  messagingSenderId: "682593606618",
+  appId: "1:682593606618:web:ee9d5a3111b51f2b22bee3",
+  measurementId: "G-F9BEXVPD01"
+};
     }
 
    const firebaseConfig = loadEffectiveFirebaseConfig();
@@ -1830,6 +1848,56 @@
           await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'characters', charId));
         } catch (err) { console.error('Delete char error:', err); }
       };
+let isApplyingCloudRooms = false;
+      let roomSaveTimer = null;
+
+      window.saveRoomsToCloud = async (roomsData) => {
+        if (!currentUser || currentUser.isAnonymous || isApplyingCloudRooms) return;
+        try {
+          const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'fic_state', 'rooms');
+          await setDoc(ref, {
+            rooms: roomsData || [],
+            currentUserId: state.currentUserId,
+            activeRoomId: state.activeRoomId,
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.warn('Lưu lịch sử chat lên Cloud lỗi (có thể do ảnh quá nặng):', err);
+        }
+      };
+
+      window.scheduleSaveRoomsToCloud = () => {
+        if (!currentUser || currentUser.isAnonymous || isApplyingCloudRooms) return;
+        clearTimeout(roomSaveTimer);
+        roomSaveTimer = setTimeout(() => {
+          window.saveRoomsToCloud(state.rooms);
+        }, 800);
+      };
+
+      async function loadRoomsFromCloud(user) {
+        if (!user || user.isAnonymous) return;
+        try {
+          const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'fic_state', 'rooms');
+          const snap = await getDoc(ref);
+          if (!snap.exists()) return;
+          const data = snap.data() || {};
+          if (Array.isArray(data.rooms) && data.rooms.length > 0) {
+            isApplyingCloudRooms = true;
+            state.rooms = data.rooms;
+            if (data.currentUserId && state.characters.some(c => c.id === data.currentUserId)) {
+              state.currentUserId = data.currentUserId;
+              state.composerSenderId = data.currentUserId;
+            }
+            if (data.activeRoomId) state.activeRoomId = data.activeRoomId;
+            renderAll();
+            if (typeof scrollToBottom === 'function') scrollToBottom();
+            isApplyingCloudRooms = false;
+          }
+        } catch (err) {
+          isApplyingCloudRooms = false;
+          console.warn('Tải lịch sử chat từ Cloud lỗi:', err);
+        }
+      }
 
       window.handleEmailAuth = async (mode, email, password) => {
         const errBox = document.getElementById('auth-error-msg');
@@ -1877,18 +1945,20 @@
 
       (async () => {
         try {
+          await setPersistence(auth, browserLocalPersistence);
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
           }
         } catch (e) { console.error('Initial auth error:', e); }
       })();
 
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         updateAuthUI(user);
         subscribeCharacters(user);
+        if (user && !user.isAnonymous) {
+          await loadRoomsFromCloud(user);
+        }
       });
     } else {
       window.handleEmailAuth = () => {
