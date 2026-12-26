@@ -220,6 +220,7 @@
           <button onclick="openCardModal()" title="Gửi danh thiếp Zalo" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-regular fa-address-card text-sm"></i></button>
           <button onclick="openCallModal()" title="Thêm box cuộc gọi thoại / video" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-phone-volume text-sm"></i></button>
           <button onclick="openSystemMsgModal()" title="Thêm thông báo hệ thống" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-bullhorn text-sm"></i></button>
+          <button type="button" onclick="toggleMentionPicker()" title="Gắn thẻ / Tag nhân vật (@Tên hoặc @All)" class="p-1.5 hover:bg-slate-100 rounded-md transition font-bold text-[13px] leading-none text-zalo-blue">@</button>
         </div>
         <div class="h-4 w-px bg-slate-200 shrink-0"></div>
         <div id="sender-selector-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5"></div>
@@ -230,6 +231,15 @@
         <button onclick="toggleComposerToolbar(false)" title="Ẩn thanh chọn người gửi" class="p-1 text-slate-400 hover:text-slate-600 rounded transition shrink-0">
           <i class="fa-solid fa-xmark text-[11px]"></i>
         </button>
+      </div>
+
+      <!-- Mention (@Tag) Picker -->
+      <div id="mention-picker" class="hidden bg-white border-t border-slate-200 px-4 py-2 shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold text-slate-500">Chọn nhân vật để gắn thẻ (@Tag)</span>
+          <button type="button" onclick="toggleMentionPicker(false)" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="mention-list" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
 
       <!-- Emoji / Sticker Picker -->
@@ -254,7 +264,7 @@
         <button id="btn-show-composer-toolbar" onclick="toggleComposerToolbar(true)" title="Hiện thanh chọn người gửi" class="hidden p-1.5 text-slate-400 hover:text-zalo-blue hover:bg-slate-100 rounded-md transition shrink-0">
           <i class="fa-solid fa-sliders text-xs"></i>
         </button>
-        <textarea id="msg-input" rows="1" placeholder="Nhập tin nhắn (Enter để gửi, Ctrl+V để dán ảnh)..." onkeydown="handleInputKeydown(event)" onpaste="handlePasteImage(event)" oninput="autoGrow(this)" class="flex-1 text-[13.5px] text-zalo-text placeholder-slate-400 outline-none resize-none max-h-28 leading-5 bg-transparent"></textarea>
+        <textarea id="msg-input" rows="1" placeholder="Nhập tin nhắn (Enter để gửi, Ctrl+V để dán ảnh)..." onkeydown="handleInputKeydown(event)" onpaste="handlePasteImage(event)" oninput="autoGrow(this); updateMentionPicker();" class="flex-1 text-[13.5px] text-zalo-text placeholder-slate-400 outline-none resize-none max-h-28 leading-5 bg-transparent"></textarea>
         <button onclick="sendMessage()" title="Gửi tin nhắn" class="px-3.5 py-1.5 rounded-md bg-zalo-blue hover:bg-zalo-dark text-white text-xs font-semibold transition shrink-0">
           GỬI
         </button>
@@ -1079,7 +1089,7 @@
         if (m.replyTo) {
           const target = msgs.find(x => x.id === m.replyTo);
           if (target) {
-            replyHtml = `<div class="mb-1.5 pl-2 border-l-2 border-zalo-blue bg-black/[0.03] rounded-r-md py-1 pr-2 text-[11px]"><div class="font-semibold text-zalo-blue">${escapeHtml(getChar(target.senderId).name)}</div><div class="text-slate-500 truncate max-w-[320px]">${escapeHtml(target.type==='image'?'[Hình ảnh]':target.text)}</div></div>`;
+            replyHtml = `<div class="mb-1.5 pl-2.5 border-l-[3px] border-[#0068FF] bg-[#F0F2F5] rounded-r py-1.5 pr-2.5 text-[11.5px] leading-snug"><div class="font-semibold text-[#081C36]">${escapeHtml(getChar(target.senderId).name)}</div><div class="text-[#5C6B7A] truncate max-w-[320px] mt-0.5">${escapeHtml(target.type==='image'?'[Hình ảnh]':target.text)}</div></div>`;
           }
         }
 
@@ -1172,7 +1182,7 @@
       const r = getRoom(state.activeRoomId), inp = document.getElementById('msg-input'), txt = inp.value.trim();
       if (!r || !txt) return;
       r.messages.push({ id: uid('m'), type: 'text', senderId: state.composerSenderId, text: txt, time: nowTime(), status: 'seen', replyTo: state.replyToId, reacted: false });
-      inp.value = ''; inp.style.height = 'auto'; clearReply(); renderMessages(); renderChatList(); scrollToBottom();
+      inp.value = ''; inp.style.height = 'auto'; clearReply(); toggleMentionPicker(false); renderMessages(); renderChatList(); scrollToBottom();
     }
 
     function sendSticker(emoji) {
@@ -1428,9 +1438,134 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+    // =========================================================
+    // @MENTION (TAG NHÂN VẬT & @ALL)
+    // =========================================================
+    function escapeRegex(s) {
+      return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function getMentionCandidates(room) {
+      const list = [{ id: '__all__', name: 'All', isAll: true, color: '#0068FF', avatar: null }];
+      const members = room ? room.members.map(id => getChar(id)) : state.characters;
+      members.forEach(c => {
+        if (c && c.name && !list.some(x => x.name.toLowerCase() === c.name.toLowerCase())) {
+          list.push(c);
+        }
+      });
+      // Sort longer names first so @Mama 💕 matches before @Mama
+      return list.sort((a, b) => b.name.length - a.name.length);
+    }
+
     function linkifyText(text) {
-      const escaped = escapeHtml(text || '');
-      return escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="text-[#0068FF] underline decoration-[#0068FF]/60 hover:opacity-80">$1</a>');
+      let html = escapeHtml(text || '');
+      // 1. Linkify URLs first (avoid touching HTML attributes later)
+      html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="text-[#0068FF] underline decoration-[#0068FF]/60 hover:opacity-80">$1</a>');
+
+      // 2. Highlight @mentions (exact room/global character names + @All)
+      const room = getRoom(state.activeRoomId);
+      const candidates = getMentionCandidates(room);
+      const extraAll = ['Tất cả', 'Tat ca', 'all'];
+      const names = [...new Set([...candidates.map(c => c.name), ...extraAll])].sort((a, b) => b.length - a.length);
+
+      if (names.length > 0) {
+        const pattern = new RegExp('(^|[\\s(\\[])@(' + names.map(n => escapeRegex(escapeHtml(n))).join('|') + ')(?=$|[\\s.,!?;:)\\]<])', 'gi');
+        html = html.replace(pattern, (match, prefix, tagName) => {
+          const safeTag = tagName.replace(/'/g, "\\'");
+          return `${prefix}<span onclick="event.stopPropagation(); showToast('Đã nhấn vào tag @${safeTag}')" class="text-[#0068FF] font-normal cursor-pointer hover:underline">@${tagName}</span>`;
+        });
+      }
+      return html;
+    }
+
+    function getMentionQueryInfo() {
+      const inp = document.getElementById('msg-input');
+      if (!inp) return null;
+      const pos = inp.selectionStart ?? inp.value.length;
+      const before = inp.value.slice(0, pos);
+      const m = before.match(/(?:^|[\s(\[])@([^\n@]{0,30})$/);
+      if (!m) return null;
+      return { query: m[1], start: pos - m[1].length - 1, end: pos };
+    }
+
+    function updateMentionPicker(forceOpen = false) {
+      const picker = document.getElementById('mention-picker');
+      const listEl = document.getElementById('mention-list');
+      if (!picker || !listEl) return;
+
+      const info = getMentionQueryInfo();
+      if (!info && !forceOpen) {
+        picker.classList.add('hidden');
+        return;
+      }
+
+      const q = (info ? info.query : '').toLowerCase().trim();
+      const room = getRoom(state.activeRoomId);
+      const candidates = getMentionCandidates(room).filter(c => {
+        if (!q) return true;
+        return c.name.toLowerCase().includes(q) || (c.isAll && ('tất cả'.includes(q) || 'tat ca'.includes(q)));
+      });
+
+      if (!candidates.length) {
+        picker.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = candidates.map(c => {
+        const av = c.isAll
+          ? `<div class="w-6 h-6 rounded-full bg-[#E5F0FF] text-[#0068FF] flex items-center justify-center text-[11px] font-bold shrink-0">@</div>`
+          : avatarHtml(c, 'w-6 h-6', 'text-[10px]');
+        const sub = c.isAll ? 'Báo cả nhóm' : (c.id === state.currentUserId ? 'Tôi' : 'Nhân vật');
+        const safeName = c.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <button type="button" onclick="insertMention('${safeName}')" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#E5F0FF] border border-slate-200 hover:border-[#67a6ff] transition shrink-0">
+            ${av}
+            <span class="text-[12px] font-medium text-[#081C36]">@${escapeHtml(c.name)}</span>
+            <span class="text-[10px] text-slate-400">${sub}</span>
+          </button>`;
+      }).join('');
+
+      picker.classList.remove('hidden');
+    }
+
+    function toggleMentionPicker(force) {
+      const picker = document.getElementById('mention-picker');
+      if (!picker) return;
+      const isHidden = picker.classList.contains('hidden');
+      const shouldShow = typeof force === 'boolean' ? force : isHidden;
+      if (shouldShow) {
+        updateMentionPicker(true);
+        const inp = document.getElementById('msg-input');
+        if (inp) inp.focus();
+      } else {
+        picker.classList.add('hidden');
+      }
+    }
+
+    function insertMention(name) {
+      const inp = document.getElementById('msg-input');
+      if (!inp) return;
+      const info = getMentionQueryInfo();
+      const insertText = `@${name} `;
+      if (info) {
+        const before = inp.value.slice(0, info.start);
+        const after = inp.value.slice(info.end);
+        inp.value = before + insertText + after;
+        const newPos = before.length + insertText.length;
+        inp.setSelectionRange(newPos, newPos);
+      } else {
+        const pos = inp.selectionStart ?? inp.value.length;
+        const before = inp.value.slice(0, pos);
+        const needSpace = before.length > 0 && !/\s$/.test(before);
+        const prefix = needSpace ? ' ' : '';
+        const after = inp.value.slice(pos);
+        inp.value = before + prefix + insertText + after;
+        const newPos = before.length + prefix.length + insertText.length;
+        inp.setSelectionRange(newPos, newPos);
+      }
+      autoGrow(inp);
+      inp.focus();
+      toggleMentionPicker(false);
     }
     function getFileIconSvg(type) {
       if (type === 'word') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#0078D4"/><path d="M24 2v10h10z" fill="#50A5E6"/><text x="18" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Inter,sans-serif">W</text></svg>`;
@@ -1578,7 +1713,7 @@
     };
     }
 
-   const firebaseConfig = loadEffectiveFirebaseConfig() || DEFAULT_FIREBASE_CONFIG;
+   const firebaseConfig = loadEffectiveFirebaseConfig();
 
     window.saveCustomCloudConfig = () => {
       const errBox = document.getElementById('auth-error-msg');
