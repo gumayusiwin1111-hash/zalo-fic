@@ -70,6 +70,20 @@
       background: rgba(8, 28, 54, 0.45);
       backdrop-filter: blur(2px);
     }
+
+    /* ===== Biệt danh theo POV ===== */
+    #room-header-name.alias-editable { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; }
+    .alias-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .alias-pen { flex-shrink: 0; font-size: 11px; opacity: 0; transition: opacity 0.15s ease; }
+    #room-header-name.alias-editable:hover .alias-pen { opacity: 0.85; }
+    @media (hover: none) { .alias-pen { opacity: 0.6; } }
+    .alias-input {
+      display: block; width: 100%; min-width: 0; height: 1.25em; margin: 0; padding: 0;
+      font: inherit; line-height: inherit; color: inherit; background: transparent;
+      border: 0; border-radius: 0; outline: 0; box-shadow: 0 1px 0 currentColor;
+      -webkit-user-select: text; user-select: text;
+    }
+    .alias-input::placeholder { color: inherit; opacity: 0.55; }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
@@ -128,7 +142,7 @@
       <div class="px-3.5 py-3 flex items-center gap-2 shrink-0">
         <div class="flex-1 bg-[#EAEDF0] rounded-md px-2.5 py-1.5 flex items-center gap-2">
           <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs"></i>
-          <input id="search-input" type="text" placeholder="Tìm kiếm" oninput="renderChatList()" class="bg-transparent text-[13px] text-zalo-text placeholder-slate-500 flex-1 outline-none">
+          <input id="search-input" type="text" name="chat-search" autocomplete="off" readonly onpointerdown="this.readOnly=false" onfocus="this.readOnly=false" onblur="this.readOnly=true" placeholder="Tìm kiếm" oninput="renderChatList()" class="bg-transparent text-[13px] text-zalo-text placeholder-slate-500 flex-1 outline-none">
         </div>
         <button onclick="openNewRoomModal('dm')" title="Tạo chat 1-1 mới" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition">
           <i class="fa-solid fa-user-plus text-sm"></i>
@@ -171,7 +185,7 @@
       <header class="h-[64px] bg-white border-b border-slate-200 px-4 flex items-center gap-3 shrink-0">
         <div id="room-header-avatar" class="shrink-0"></div>
         <div class="flex-1 min-w-0">
-          <div id="room-header-name" onclick="openRoomSettingsModal()" class="font-semibold text-[16px] text-zalo-text leading-tight truncate cursor-pointer hover:text-zalo-blue">Tên đoạn chat</div>
+          <div id="room-header-name" onclick="onRoomHeaderNameClick()" class="font-semibold text-[16px] text-zalo-text leading-tight truncate cursor-pointer hover:text-zalo-blue">Tên đoạn chat</div>
           <div id="room-header-sub" onclick="editRoomSubtitleInline()" title="Click để sửa nhanh trạng thái" class="text-[12px] text-slate-500 leading-tight truncate mt-0.5 cursor-pointer hover:underline">Truy cập 5 giờ trước</div>
         </div>
         <div class="flex items-center gap-1 shrink-0 text-slate-600">
@@ -188,6 +202,9 @@
               <rect x="2" y="6" width="14" height="12" rx="3" ry="3"/>
               <path d="M16 10l5.2-3.1a1 1 0 0 1 1.5.86v8.48a1 1 0 0 1-1.5.86L16 14"/>
             </svg>
+          </button>
+          <button onclick="openRoomSettingsModal()" title="Cài đặt / Xóa đoạn chat" class="p-2 rounded-md hover:bg-slate-100 transition">
+            <i class="fa-solid fa-list text-[15px]"></i>
           </button>
           <button onclick="toggleRightPanel()" title="Thông tin hội thoại & Studio" class="p-2 rounded-md hover:bg-slate-100 transition">
             <i class="fa-solid fa-table-columns text-[15px]"></i>
@@ -353,11 +370,11 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-          <input type="email" id="auth-email-input" placeholder="ban@example.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+          <input type="email" id="auth-email-input" name="email" autocomplete="username" placeholder="ban@example.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu (ít nhất 6 ký tự)</label>
-          <input type="password" id="auth-password-input" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
+          <input type="password" id="auth-password-input" name="password" autocomplete="current-password" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
         </div>
         <div id="auth-error-msg" class="hidden text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
         <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-xl transition">
@@ -774,6 +791,7 @@
       tempCharColor: '#0091FF',
       tempGroupAvatar: null,
       tempMsgImage: null,
+      aliases: {}, // aliases[povId][targetCharId] = "Biệt danh"
       characters: [
         { id: 'c1', name: 'Nhân vật 2', color: '#0091FF', avatar: null },
         { id: 'c2', name: 'Nhân vật 3', color: '#E11D48', avatar: null },
@@ -816,6 +834,140 @@
     const nowTime = () => { const d = new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+    // =========================================================
+    // BIỆT DANH THEO POV: state.aliases[povId][targetCharId]
+    // =========================================================
+    function getAlias(charId, povId = state.currentUserId) {
+      return (state.aliases && state.aliases[povId] && state.aliases[povId][charId]) || '';
+    }
+    function getDisplayName(charId) {
+      return getAlias(charId) || getChar(charId).name;
+    }
+    function getDmPartnerId(room) {
+      if (!room || room.isCloud || room.type !== 'dm') return null;
+      return room.members.find(id => id !== state.currentUserId) || room.members[0] || null;
+    }
+    // Lưu dữ liệu ngay; trả về true nếu biệt danh có thay đổi
+    function setAlias(povId, charId, value) {
+      const original = getChar(charId).name;
+      let next = (value || '').trim();
+      if (next === original) next = '';
+      if (next === getAlias(charId, povId)) return false;
+      if (!state.aliases) state.aliases = {};
+      const map = { ...(state.aliases[povId] || {}) };
+      if (next) map[charId] = next; else delete map[charId];
+      state.aliases[povId] = map;
+      showToast(next ? `Đã đặt biệt danh: ${next}` : `Đã dùng lại tên gốc: ${original}`);
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
+      return true;
+    }
+
+    // Chỉ vẽ lại sau khi nhả chuột, để cú click gây ra "blur" không bị mất
+    let aliasPointerDown = false;
+    document.addEventListener('pointerdown', () => { aliasPointerDown = true; }, true);
+    document.addEventListener('pointerup', () => { aliasPointerDown = false; }, true);
+    document.addEventListener('pointercancel', () => { aliasPointerDown = false; }, true);
+    function afterPointerRelease(fn) {
+      if (!aliasPointerDown) return setTimeout(fn, 0);
+      const run = () => {
+        document.removeEventListener('pointerup', run, true);
+        document.removeEventListener('pointercancel', run, true);
+        setTimeout(fn, 0);
+      };
+      document.addEventListener('pointerup', run, true);
+      document.addEventListener('pointercancel', run, true);
+    }
+
+    // Ô nhập biệt danh inline: Enter / blur = lưu, Esc = hủy
+    function mountAliasInput(container, charId, onDone) {
+      const povId = state.currentUserId;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'alias-input';
+      input.maxLength = 40;
+      input.value = getAlias(charId, povId);
+      input.placeholder = getChar(charId).name;
+      input.title = 'Enter để lưu, Esc để hủy, để trống để dùng tên gốc';
+      input.setAttribute('aria-label', `Biệt danh của ${getChar(charId).name}`);
+      input.dataset.key = `${povId}|${charId}`;
+      const finish = (save) => {
+        if (input.dataset.done) return;
+        input.dataset.done = '1';
+        const changed = save && setAlias(povId, charId, input.value);
+        afterPointerRelease(() => onDone(changed));
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return; // bộ gõ tiếng Việt đang ghép chữ
+        if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', () => finish(true));
+      container.replaceChildren(input);
+      input.focus();
+      input.select();
+    }
+
+    // ----- Header đoạn chat -----
+    function renderRoomHeaderName(room, info) {
+      const el = document.getElementById('room-header-name');
+      const partnerId = getDmPartnerId(room);
+      const editing = el.querySelector('input');
+      if (editing) {
+        if (!editing.dataset.done && editing.dataset.key === `${state.currentUserId}|${partnerId}`) return;
+        editing.dataset.done = '1';
+      }
+      el.classList.toggle('alias-editable', !!partnerId);
+      el.title = partnerId ? 'Bấm để đặt biệt danh' : '';
+      if (partnerId) {
+        el.innerHTML = `<span class="alias-name-text">${escapeHtml(info.name)}</span><i class="fa-solid fa-pen alias-pen" data-html2canvas-ignore="true"></i>`;
+      } else {
+        el.textContent = info.name;
+      }
+    }
+    function onRoomHeaderNameClick() {
+      const room = getRoom(state.activeRoomId);
+      const partnerId = getDmPartnerId(room);
+      if (!partnerId) return openRoomSettingsModal(); // nhóm / Cloud: như cũ
+      const el = document.getElementById('room-header-name');
+      if (el.querySelector('input:not([data-done])')) return;
+      el.classList.remove('alias-editable');
+      mountAliasInput(el, partnerId, (changed) => {
+        const current = getRoom(state.activeRoomId);
+        if (changed) renderAll();
+        else if (current) renderRoomHeaderName(current, getRoomDisplayInfo(current));
+      });
+    }
+
+    // ----- Danh sách thành viên trong Cài đặt nhóm -----
+    function memberAliasNameHtml(c) {
+      const alias = getAlias(c.id);
+      return alias
+        ? `${escapeHtml(alias)} <span class="font-normal text-slate-400">(${escapeHtml(c.name)})</span>`
+        : escapeHtml(c.name);
+    }
+    function memberAliasHtml(c) {
+      return `<span data-alias-slot="${c.id}" class="flex-1 min-w-0 truncate text-xs font-semibold text-zalo-text">${memberAliasNameHtml(c)}</span>
+        <button type="button" onclick="editMemberAlias(event, '${c.id}')" title="Đặt biệt danh (theo POV hiện tại)" class="p-1 text-slate-400 hover:text-zalo-blue shrink-0"><i class="fa-solid fa-pen text-[10px]"></i></button>`;
+    }
+    function editMemberAlias(event, charId) {
+      event.preventDefault();
+      event.stopPropagation();
+      const slot = document.querySelector(`[data-alias-slot="${charId}"]`);
+      if (!slot || slot.querySelector('input:not([data-done])')) return;
+      // Chỉ cập nhật đúng dòng này để không làm mất các ô tick chưa lưu
+      mountAliasInput(slot, charId, (changed) => {
+        slot.innerHTML = memberAliasNameHtml(getChar(charId));
+        if (changed) renderAll();
+      });
+    }
+
+    // Đổi POV / biệt danh thì thanh "Đang trả lời" đổi theo
+    function refreshReplyPreviewName() {
+      const room = getRoom(state.activeRoomId);
+      const target = room && room.messages.find(m => m.id === state.replyToId);
+      if (target) document.getElementById('reply-preview-sender').textContent = getDisplayName(target.senderId);
+    }
+
     function showToast(text) {
       const t = document.getElementById('toast');
       document.getElementById('toast-text').textContent = text;
@@ -834,7 +986,7 @@
       if (room.type === 'group') return { name: room.name || 'Nhóm không tên', subtitle: room.subtitle || `${room.members.length} thành viên`, avatarObj: { name: room.name || 'G', color: '#0091FF', avatar: room.avatar } };
       const otherId = room.members.find(id => id !== state.currentUserId) || room.members[0];
       const other = getChar(otherId);
-      return { name: other.name, subtitle: room.subtitle || 'Truy cập 5 giờ trước', avatarObj: other };
+      return { name: getDisplayName(otherId), subtitle: room.subtitle || 'Truy cập 5 giờ trước', avatarObj: other };
     }
 
     function toggleRightPanel() { document.getElementById('right-panel').classList.toggle('hidden'); }
@@ -859,6 +1011,7 @@
     }
 
     function renderAll() {
+      refreshReplyPreviewName();
       const me = getChar(state.currentUserId);
       const railAv = document.getElementById('rail-pov-avatar');
       railAv.innerHTML = me.avatar ? `<img src="${me.avatar}" class="w-full h-full object-cover">` : escapeHtml(getInitials(me.name));
@@ -893,8 +1046,10 @@
       if (state.currentUserId === charId) return;
       state.currentUserId = charId;
       state.composerSenderId = charId;
+      toggleMentionPicker(false);
       showToast(`Đã đổi góc nhìn sang: ${getChar(charId).name} (Tôi)`);
       renderAll();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function renderStudioCharacters() {
@@ -920,7 +1075,10 @@
       const filtered = state.rooms.filter(r => {
         if (state.listFilter !== 'all' && r.type !== state.listFilter) return false;
         if (!r.isCloud && !r.members.includes(state.currentUserId)) return false;
-        if (q) return getRoomDisplayInfo(r).name.toLowerCase().includes(q);
+        if (q) {
+          const partnerId = getDmPartnerId(r);
+          return getRoomDisplayInfo(r).name.toLowerCase().includes(q) || (!!partnerId && getChar(partnerId).name.toLowerCase().includes(q));
+        }
         return true;
       });
       document.getElementById('chat-list-container').innerHTML = filtered.map(r => {
@@ -936,7 +1094,7 @@
           else if (lastMsg.type === 'card') preview = `[Danh thiếp] ${lastMsg.name}`;
           else if (lastMsg.type === 'call') preview = `[${lastMsg.callType === 'video' ? 'Cuộc gọi video' : 'Cuộc gọi thoại'}] ${lastMsg.title}`;
           else if (lastMsg.type === 'sticker') preview = `[Sticker ${lastMsg.text}]`;
-          else preview = ((r.type === 'group' && lastMsg.senderId !== state.currentUserId) ? `${getChar(lastMsg.senderId).name}: ` : '') + lastMsg.text;
+          else preview = ((r.type === 'group' && lastMsg.senderId !== state.currentUserId) ? `${getDisplayName(lastMsg.senderId)}: ` : '') + lastMsg.text;
         }
         return `
           <button onclick="openRoom('${r.id}')" class="w-full px-3.5 py-2.5 flex items-center gap-3 transition text-left ${active ? 'bg-[#E5EFFF]' : 'hover:bg-slate-50'}">
@@ -973,7 +1131,7 @@
       document.getElementById('room-header-avatar').innerHTML = r.isCloud
         ? `<div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#009CF9] to-[#0070E0] flex items-center justify-center text-white"><i class="fa-solid fa-cloud"></i></div>`
         : avatarHtml(info.avatarObj, 'w-10 h-10', 'text-sm');
-      document.getElementById('room-header-name').textContent = info.name;
+      renderRoomHeaderName(r, info);
       document.getElementById('room-header-sub').textContent = info.subtitle;
       document.getElementById('right-room-summary').innerHTML = `
         ${avatarHtml(info.avatarObj, 'w-14 h-14', 'text-xl')}
@@ -986,6 +1144,7 @@
       if (!r) return;
       const next = prompt('Sửa trạng thái phụ:', r.subtitle || '');
       if (next !== null) { r.subtitle = next.trim(); renderRoomHeader(); }
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function renderSenderSelector() {
@@ -1035,6 +1194,7 @@
       r.seenBy = r.seenBy || [];
       r.seenBy = r.seenBy.includes(id) ? r.seenBy.filter(x => x !== id) : [...r.seenBy, id];
       renderMessages(); renderSeenToggleButton(); renderStudioSeenPanel();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function toggleRoomSeen() {
@@ -1045,12 +1205,14 @@
       const anySeen = others.some(id => r.seenBy.includes(id));
       r.seenBy = anySeen ? r.seenBy.filter(id => !others.includes(id)) : Array.from(new Set([...r.seenBy, ...others]));
       renderMessages(); renderSeenToggleButton(); renderStudioSeenPanel();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function toggleReaction(msgId) {
       const r = getRoom(state.activeRoomId);
       const m = r?.messages.find(x => x.id === msgId);
       if (m) { m.reacted = !m.reacted; renderMessages(); }
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     function renderMessages() {
@@ -1089,7 +1251,7 @@
         if (m.replyTo) {
           const target = msgs.find(x => x.id === m.replyTo);
           if (target) {
-            replyHtml = `<div class="mb-1.5 pl-2.5 border-l-[3px] border-[#0068FF] bg-[#F0F2F5] rounded-r py-1.5 pr-2.5 text-[11.5px] leading-snug"><div class="font-semibold text-[#081C36]">${escapeHtml(getChar(target.senderId).name)}</div><div class="text-[#5C6B7A] truncate max-w-[320px] mt-0.5">${escapeHtml(target.type==='image'?'[Hình ảnh]':target.text)}</div></div>`;
+            replyHtml = `<div class="mb-1.5 pl-2.5 border-l-[3px] border-[#0068FF] bg-[#F0F2F5] rounded-r py-1.5 pr-2.5 text-[11.5px] leading-snug"><div class="font-semibold text-[#081C36]">${escapeHtml(getDisplayName(target.senderId))}</div><div class="text-[#5C6B7A] truncate max-w-[320px] mt-0.5">${escapeHtml(target.type==='image'?'[Hình ảnh]':target.text)}</div></div>`;
           }
         }
 
@@ -1160,7 +1322,7 @@
             <div class="flex items-end gap-2 max-w-[78%] ${isMe ? 'flex-row-reverse' : 'flex-row'}">
               ${!isMe ? (showAvatar ? `<div class="shrink-0 mb-0.5">${avatarHtml(sender,'w-8 h-8','text-xs')}</div>` : '<div class="w-8 shrink-0"></div>') : ''}
               <div class="relative ${isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-xl rounded-tr-sm' : 'bubble-other rounded-xl rounded-tl-sm')} ${(isCall || isCard) ? 'p-0 overflow-hidden' : (m.type==='image'?'p-1.5 pb-2':'px-3 py-2')}">
-                ${showName && !isCall && !isCard ? `<div class="text-[11px] font-semibold mb-0.5 text-slate-500">${escapeHtml(sender.name)}</div>` : ''}
+                ${showName && !isCall && !isCard ? `<div class="text-[11px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
                 ${replyHtml}
                 ${bodyHtml}
                 ${(!isSticker && !isCall && !isCard) ? `<div class="text-[10px] text-slate-400 mt-1 text-left leading-none">${escapeHtml(m.time||'')}</div>` : ''}
@@ -1195,7 +1357,7 @@
     function toggleEmojiPicker(force) { const el = document.getElementById('emoji-picker'); el.classList.toggle('hidden', typeof force === 'boolean' ? !force : !el.classList.contains('hidden')); }
     function setReply(id) {
       const t = getRoom(state.activeRoomId)?.messages.find(m => m.id === id); if (!t) return;
-      state.replyToId = id; document.getElementById('reply-preview-sender').textContent = getChar(t.senderId).name;
+      state.replyToId = id; document.getElementById('reply-preview-sender').textContent = getDisplayName(t.senderId);
       document.getElementById('reply-preview-text').textContent = t.type === 'image' ? '[Hình ảnh]' : t.text;
       document.getElementById('reply-preview-bar').classList.remove('hidden'); document.getElementById('msg-input').focus();
     }
@@ -1351,6 +1513,7 @@
       if (state.currentUserId === id) state.currentUserId = state.characters[0].id;
       state.rooms.forEach(r => r.members = r.members.filter(mid => mid !== id));
       renderAll();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     // Auth UI helpers
@@ -1407,7 +1570,7 @@
       if (r.type === 'group') {
         document.getElementById('room-settings-name').value = r.name || '';
         document.getElementById('room-settings-avatar-preview').innerHTML = r.avatar ? `<img src="${r.avatar}" class="w-full h-full object-cover">` : getInitials(r.name || 'G');
-        document.getElementById('room-settings-members').innerHTML = state.characters.map(c => `<label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer"><input type="checkbox" name="edit-group-member" value="${c.id}" ${r.members.includes(c.id)?'checked':''}>${avatarHtml(c,'w-7 h-7','text-xs')}<span class="text-xs font-semibold">${escapeHtml(c.name)}</span></label>`).join('');
+        document.getElementById('room-settings-members').innerHTML = state.characters.map(c => `<label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer"><input type="checkbox" name="edit-group-member" value="${c.id}" ${r.members.includes(c.id)?'checked':''}>${avatarHtml(c,'w-7 h-7','text-xs')}${memberAliasHtml(c)}</label>`).join('');
       }
       openModal('modal-room-settings');
     }
@@ -1446,7 +1609,7 @@
 
     function openScriptModal() {
       const r = getRoom(state.activeRoomId) || state.rooms[0]; if (!r) return;
-      document.getElementById('script-output').value = r.messages.map(m => m.type === 'system' ? `[${m.text}]` : `${getChar(m.senderId).name}: ${m.type === 'image' ? '[Hình ảnh] ' : ''}${m.text || ''}`.trim()).join('\n');
+      document.getElementById('script-output').value = r.messages.map(m => m.type === 'system' ? `[${m.text}]` : `${getDisplayName(m.senderId)}: ${m.type === 'image' ? '[Hình ảnh] ' : ''}${m.text || ''}`.trim()).join('\n');
       openModal('modal-script');
     }
     function copyScriptText() { const ta = document.getElementById('script-output'); ta.select(); document.execCommand('copy'); showToast('Đã copy kịch bản!'); }
@@ -1464,8 +1627,10 @@
       const list = [{ id: '__all__', name: 'All', isAll: true, color: '#0068FF', avatar: null }];
       const members = room ? room.members.map(id => getChar(id)) : state.characters;
       members.forEach(c => {
-        if (c && c.name && !list.some(x => x.name.toLowerCase() === c.name.toLowerCase())) {
-          list.push(c);
+        if (!c || !c.name) return;
+        const shown = getDisplayName(c.id);
+        if (!list.some(x => x.name.toLowerCase() === shown.toLowerCase())) {
+          list.push({ ...c, name: shown, originalName: c.name });
         }
       });
       // Sort longer names first so @Mama 💕 matches before @Mama
@@ -1481,7 +1646,10 @@
       const room = getRoom(state.activeRoomId);
       const candidates = getMentionCandidates(room);
       const extraAll = ['Tất cả', 'Tat ca', 'all'];
-      const names = [...new Set([...candidates.map(c => c.name), ...extraAll])].sort((a, b) => b.length - a.length);
+      // Tô xanh cả tên gốc và biệt danh (kể cả biệt danh gõ từ POV khác)
+      const memberIds = room ? room.members : state.characters.map(c => c.id);
+      const knownNames = memberIds.flatMap(id => [getChar(id).name, ...Object.values(state.aliases || {}).map(map => map && map[id])]);
+      const names = [...new Set([...candidates.map(c => c.name), ...knownNames, ...extraAll].filter(Boolean))].sort((a, b) => b.length - a.length);
 
       if (names.length > 0) {
         const pattern = new RegExp('(^|[\\s(\\[])@(' + names.map(n => escapeRegex(escapeHtml(n))).join('|') + ')(?=$|[\\s.,!?;:)\\]<])', 'gi');
@@ -1518,7 +1686,7 @@
       const room = getRoom(state.activeRoomId);
       const candidates = getMentionCandidates(room).filter(c => {
         if (!q) return true;
-        return c.name.toLowerCase().includes(q) || (c.isAll && ('tất cả'.includes(q) || 'tat ca'.includes(q)));
+        return c.name.toLowerCase().includes(q) || (c.originalName || '').toLowerCase().includes(q) || (c.isAll && ('tất cả'.includes(q) || 'tat ca'.includes(q)));
       });
 
       if (!candidates.length) {
@@ -1529,11 +1697,11 @@
       listEl.innerHTML = candidates.map(c => {
         const av = c.isAll
           ? `<div class="w-6 h-6 rounded-full bg-[#E5F0FF] text-[#0068FF] flex items-center justify-center text-[11px] font-bold shrink-0">@</div>`
-          : avatarHtml(c, 'w-6 h-6', 'text-[10px]');
+          : avatarHtml({ ...c, name: c.originalName || c.name }, 'w-6 h-6', 'text-[10px]');
         const sub = c.isAll ? 'Báo cả nhóm' : (c.id === state.currentUserId ? 'Tôi' : 'Nhân vật');
         const safeName = c.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         return `
-          <button type="button" onclick="insertMention('${safeName}')" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#E5F0FF] border border-slate-200 hover:border-[#67a6ff] transition shrink-0">
+          <button type="button" onclick="insertMention('${escapeHtml(safeName)}')" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#E5F0FF] border border-slate-200 hover:border-[#67a6ff] transition shrink-0">
             ${av}
             <span class="text-[12px] font-medium text-[#081C36]">@${escapeHtml(c.name)}</span>
             <span class="text-[10px] text-slate-400">${sub}</span>
@@ -1644,6 +1812,7 @@
       const fileType = document.getElementById('file-type-select').value;
       r.messages.push({ id: uid('m'), type: 'file', senderId: state.composerSenderId, fileType, fileName: document.getElementById('file-name-input').value.trim() || 'Tai_lieu.docx', fileSize: document.getElementById('file-size-input').value.trim() || '120 KB', fileStatus: document.getElementById('file-status-select').value, fileContent: fileType === 'md' ? document.getElementById('file-content-input').value : '', time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-file'); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
     function openLinkModal() { if (!getRoom(state.activeRoomId)) return; document.getElementById('link-url-input').value = 'https://www.wattpad.com/user/donutstore'; document.getElementById('link-title-input').value = 'donutstore - Wattpad'; document.getElementById('link-desc-input').value = '2907 🐰🐥 tiệm bánh lười...'; document.getElementById('link-domain-input').value = 'www.wattpad.com'; document.getElementById('link-thumb-input').value = ''; openModal('modal-link'); }
     function sendLinkMessage() {
@@ -1651,12 +1820,14 @@
       const url = document.getElementById('link-url-input').value.trim(); if (!url) return showToast('Hãy nhập đường dẫn URL!');
       r.messages.push({ id: uid('m'), type: 'link', senderId: state.composerSenderId, url, title: document.getElementById('link-title-input').value.trim(), desc: document.getElementById('link-desc-input').value.trim(), domain: document.getElementById('link-domain-input').value.trim(), thumb: document.getElementById('link-thumb-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-link'); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
     function openCardModal() { if (!getRoom(state.activeRoomId)) return; document.getElementById('card-name-input').value = 'AB'; document.getElementById('card-phone-input').value = '090xxxxxxx'; document.getElementById('card-avatar-input').value = ''; openModal('modal-card'); }
     function sendCardMessage() {
       const r = getRoom(state.activeRoomId); if (!r) return;
       r.messages.push({ id: uid('m'), type: 'card', senderId: state.composerSenderId, name: document.getElementById('card-name-input').value.trim() || 'AB', phone: document.getElementById('card-phone-input').value.trim() || '090xxxxxxx', avatar: document.getElementById('card-avatar-input').value.trim(), time: nowTime(), status: 'seen', reacted: false });
       closeModal('modal-card'); renderMessages(); renderChatList(); scrollToBottom();
+      if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1686,8 +1857,6 @@
       getAuth,
       signInAnonymously,
       signInWithCustomToken,
-      setPersistence,
-      browserLocalPersistence,
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
@@ -1728,7 +1897,7 @@
   messagingSenderId: "682593606618",
   appId: "1:682593606618:web:ee9d5a3111b51f2b22bee3",
   measurementId: "G-F9BEXVPD01"
-};
+    };
     }
 
    const firebaseConfig = loadEffectiveFirebaseConfig();
@@ -1813,6 +1982,7 @@
 
         const charsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'characters');
         unsubscribeChars = onSnapshot(charsCol, (snapshot) => {
+          markCharactersReady();
           const loaded = [];
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
@@ -1850,19 +2020,23 @@
       };
 let isApplyingCloudRooms = false;
       let roomSaveTimer = null;
+      let roomsReadyUid = null; // chỉ cho lưu sau khi đã tải xong lịch sử của tài khoản
+      let markCharactersReady = () => {};
 
       window.saveRoomsToCloud = async (roomsData) => {
-        if (!currentUser || currentUser.isAnonymous || isApplyingCloudRooms) return;
+        if (!currentUser || currentUser.isAnonymous || isApplyingCloudRooms || roomsReadyUid !== currentUser.uid) return;
         try {
           const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'fic_state', 'rooms');
           await setDoc(ref, {
             rooms: roomsData || [],
+            aliases: state.aliases || {},
             currentUserId: state.currentUserId,
             activeRoomId: state.activeRoomId,
             updatedAt: Date.now()
           });
         } catch (err) {
           console.warn('Lưu lịch sử chat lên Cloud lỗi (có thể do ảnh quá nặng):', err);
+          showToast('Chưa lưu được lịch sử lên Cloud (có thể do ảnh quá nặng)!');
         }
       };
 
@@ -1875,12 +2049,15 @@ let isApplyingCloudRooms = false;
       };
 
       async function loadRoomsFromCloud(user) {
-        if (!user || user.isAnonymous) return;
+        if (!user || user.isAnonymous) return false;
         try {
           const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'fic_state', 'rooms');
           const snap = await getDoc(ref);
-          if (!snap.exists()) return;
+          if (!snap.exists()) return true;
           const data = snap.data() || {};
+          // Document cũ chưa có trường aliases thì coi như chưa đặt biệt danh
+          state.aliases = (data.aliases && typeof data.aliases === 'object') ? data.aliases : {};
+          renderAll();
           if (Array.isArray(data.rooms) && data.rooms.length > 0) {
             isApplyingCloudRooms = true;
             state.rooms = data.rooms;
@@ -1893,9 +2070,11 @@ let isApplyingCloudRooms = false;
             if (typeof scrollToBottom === 'function') scrollToBottom();
             isApplyingCloudRooms = false;
           }
+          return true;
         } catch (err) {
           isApplyingCloudRooms = false;
           console.warn('Tải lịch sử chat từ Cloud lỗi:', err);
+          return false;
         }
       }
 
@@ -1945,19 +2124,28 @@ let isApplyingCloudRooms = false;
 
       (async () => {
         try {
-          await setPersistence(auth, browserLocalPersistence);
+          // Đợi Firebase khôi phục phiên đã lưu; chỉ đăng nhập khách khi chưa có ai đăng nhập
+          await auth.authStateReady();
+          if (auth.currentUser) return;
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
           }
         } catch (e) { console.error('Initial auth error:', e); }
       })();
 
       onAuthStateChanged(auth, async (user) => {
         currentUser = user;
+        roomsReadyUid = null;
         updateAuthUI(user);
+        const charactersReady = new Promise((resolve) => { markCharactersReady = resolve; setTimeout(resolve, 5000); });
         subscribeCharacters(user);
         if (user && !user.isAnonymous) {
-          await loadRoomsFromCloud(user);
+          await charactersReady;
+          if (currentUser !== user) return;
+          if (await loadRoomsFromCloud(user)) roomsReadyUid = user.uid;
+          else showToast('Không tải được lịch sử Cloud. Tạm ngưng lưu để tránh ghi đè, hãy tải lại trang.');
         }
       });
     } else {
