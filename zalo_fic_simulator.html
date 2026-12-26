@@ -104,6 +104,29 @@
       -webkit-user-select: text; user-select: text;
     }
     .alias-input::placeholder { color: inherit; opacity: 0.55; }
+
+    /* ===== Cắt ảnh ===== */
+    #crop-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.65); }
+    .crop-card { width: min(472px, 100vw - 32px); max-height: 100%; overflow-y: auto; background: #fff; color: #1e293b; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+    .crop-head, .crop-foot { display: flex; align-items: center; justify-content: space-between; }
+    .crop-foot { justify-content: flex-end; gap: 8px; }
+    .crop-stage { position: relative; margin: 0 auto; overflow: hidden; flex-shrink: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .crop-stage img { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .crop-box { position: absolute; box-sizing: border-box; border: 1px solid #fff; box-shadow: 0 0 0 2000px rgba(0,0,0,.55); cursor: move; }
+    .crop-box.circle::after { content: ""; position: absolute; inset: 0; border: 1px dashed #fff; border-radius: 50%; }
+    .crop-box i { position: absolute; z-index: 1; width: 28px; height: 28px; border: 0 solid #0091FF; }
+    .crop-box i[data-h="nw"] { left: 0; top: 0; border-width: 4px 0 0 4px; cursor: nwse-resize; }
+    .crop-box i[data-h="ne"] { right: 0; top: 0; border-width: 4px 4px 0 0; cursor: nesw-resize; }
+    .crop-box i[data-h="sw"] { left: 0; bottom: 0; border-width: 0 0 4px 4px; cursor: nesw-resize; }
+    .crop-box i[data-h="se"] { right: 0; bottom: 0; border-width: 0 4px 4px 0; cursor: nwse-resize; }
+    .crop-ratios { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .crop-ratios button, .crop-foot button { padding: 6px 12px; border-radius: 999px; background: #f1f5f9; font-weight: 600; }
+    .crop-ratios button.on, .crop-foot button.primary { background: #0091FF; color: #fff; }
+    #msg-image-preview-wrap.hidden + .crop-msg-btn { display: none; }
+    /* ===== Ảnh nhóm ghép ===== */
+    .group-collage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; overflow: hidden; border-radius: 50%; background: #fff; flex-shrink: 0; }
+    .group-collage > span { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; background-size: cover; background-position: center; color: #fff; font-size: 9px; font-weight: 700; line-height: 1; }
+    .group-collage.n2 > span, .group-collage.n3 > span:first-child { grid-row: span 2; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
@@ -136,7 +159,7 @@
       <!-- Top Zalo Search Header -->
       <div class="zalo-header-grad px-3.5 py-2.5 flex items-center gap-2.5 shrink-0">
         <i class="fa-solid fa-magnifying-glass text-white text-[17px] font-light"></i>
-        <input id="search-input" type="text" placeholder="Tìm bạn bè, tin nhắn..." oninput="renderChatList()" class="bg-transparent text-white placeholder-white/85 text-[15px] flex-1 outline-none font-normal">
+        <input id="search-input" type="text" name="chat-search" autocomplete="off" readonly onpointerdown="this.readOnly=false" onfocus="this.readOnly=false" onblur="this.readOnly=true" placeholder="Tìm bạn bè, tin nhắn..." oninput="renderChatList()" class="bg-transparent text-white placeholder-white/85 text-[15px] flex-1 outline-none font-normal">
         <button onclick="showToast('Quét mã QR (trang trí)')" title="Quét mã QR" class="text-white hover:bg-white/15 p-1.5 rounded-full transition">
           <i class="fa-solid fa-qrcode text-[17px]"></i>
         </button>
@@ -460,11 +483,11 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-          <input type="email" id="auth-email-input" placeholder="ban@example.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+          <input type="email" id="auth-email-input" name="email" autocomplete="username" placeholder="ban@example.com" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu (ít nhất 6 ký tự)</label>
-          <input type="password" id="auth-password-input" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
+          <input type="password" id="auth-password-input" name="password" autocomplete="current-password" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
         </div>
         <div id="auth-error-msg" class="hidden text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
         <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-xl transition">
@@ -509,6 +532,8 @@
           <div class="w-full">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Link ảnh đại diện (URL)</label>
             <input type="url" id="char-avatar-url" placeholder="https://..." oninput="previewCharAvatarUrl(this.value)" onpaste="setTimeout(() => previewCharAvatarUrl(this.value), 0)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+            <button type="button" onclick="document.getElementById('char-avatar-file').click()" class="w-full mt-2 py-2 text-xs font-semibold text-zalo-blue bg-zalo-light rounded-xl hover:opacity-80 transition"><i class="fa-solid fa-image mr-1"></i> Tải ảnh từ thiết bị</button>
+            <input type="file" id="char-avatar-file" accept="image/*" class="hidden" onchange="handleCharAvatarFile(event)">
           </div>
           <button type="button" onclick="clearCharAvatar()" class="text-[10px] text-slate-400 hover:text-rose-500">Dùng ảnh chữ cái mặc định</button>
         </div>
@@ -624,6 +649,7 @@
         <div id="msg-image-preview-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 max-h-40 flex items-center justify-center bg-slate-50">
           <img id="msg-image-preview" src="" alt="Preview" class="max-h-40 object-contain">
         </div>
+        <button type="button" onclick="cropMsgImage()" class="crop-msg-btn w-full py-2 text-xs font-semibold text-zalo-blue bg-zalo-light rounded-xl hover:opacity-80 transition"><i class="fa-solid fa-crop-simple mr-1"></i> Cắt ảnh</button>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Chú thích kèm theo (tùy chọn)</label>
           <input type="text" id="msg-image-caption" placeholder="Ghi chú cho ảnh..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
@@ -871,6 +897,8 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Link avatar (URL, tùy chọn)</label>
           <input type="url" id="card-avatar-input" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
+          <button type="button" onclick="document.getElementById('card-avatar-file').click()" class="w-full mt-2 py-2 text-xs font-semibold text-zalo-blue bg-zalo-light rounded-xl hover:opacity-80 transition"><i class="fa-solid fa-image mr-1"></i> Tải ảnh từ thiết bị</button>
+          <input type="file" id="card-avatar-file" accept="image/*" class="hidden" onchange="handleCardAvatarFile(event)">
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 flex justify-end gap-2">
@@ -1134,6 +1162,7 @@
     }
 
     function avatarHtml(charOrRoom, sizeClass = 'w-10 h-10', textClass = 'text-sm') {
+      if (charOrRoom && !charOrRoom.avatar && charOrRoom.collage && charOrRoom.collage.length > 1) return groupCollageHtml(charOrRoom.collage, sizeClass);
       if (charOrRoom && charOrRoom.avatar) {
         return `<img src="${charOrRoom.avatar}" alt="" class="${sizeClass} rounded-full object-cover bg-slate-200">`;
       }
@@ -1154,7 +1183,7 @@
         return {
           name: room.name || 'Nhóm không tên',
           subtitle: room.subtitle || `${room.members.length} thành viên`,
-          avatarObj: { name: room.name || 'G', color: '#0091FF', avatar: room.avatar }
+          avatarObj: { name: room.name || 'G', color: '#0091FF', avatar: room.avatar, collage: groupCollage(room) }
         };
       }
       const otherId = room.members.find(id => id !== state.currentUserId) || room.members[0];
@@ -1948,14 +1977,15 @@
         nameInput.value = c.name || '';
         state.tempCharColor = c.color || AVATAR_COLORS[0];
         state.tempCharAvatar = c.avatar || null;
-        if (urlInput) urlInput.value = c.avatar || '';
+        const uploaded = (c.avatar || '').startsWith('data:');
+        if (urlInput) { urlInput.value = uploaded ? '' : (c.avatar || ''); urlInput.placeholder = uploaded ? 'Đang dùng ảnh tải từ máy' : 'https://...'; }
       } else {
         titleEl.textContent = 'Thêm nhân vật mới';
         idInput.value = '';
         nameInput.value = '';
         state.tempCharColor = AVATAR_COLORS[state.characters.length % AVATAR_COLORS.length];
         state.tempCharAvatar = null;
-        if (urlInput) urlInput.value = '';
+        if (urlInput) { urlInput.value = ''; urlInput.placeholder = 'https://...'; }
       }
       renderCharColorPicker();
       updateCharAvatarPreview();
@@ -1988,6 +2018,7 @@
     }
 
     function clearCharAvatar() {
+      document.getElementById('char-avatar-url').placeholder = 'https://...';
       state.tempCharAvatar = null;
       const urlInput = document.getElementById('char-avatar-url');
       if (urlInput) urlInput.value = '';
@@ -2143,7 +2174,7 @@
       if (room.type === 'group') {
         document.getElementById('room-settings-name').value = room.name || '';
         const preview = document.getElementById('room-settings-avatar-preview');
-        preview.innerHTML = room.avatar ? `<img src="${room.avatar}" class="w-full h-full object-cover">` : getInitials(room.name || 'G');
+        preview.innerHTML = room.avatar ? `<img src="${room.avatar}" class="w-full h-full object-cover">` : avatarHtml({ name: room.name || 'G', collage: groupCollage(room) }, 'w-full h-full', 'text-xl');
         document.getElementById('room-settings-members').innerHTML = state.characters.map(c => `
           <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
             <input type="checkbox" name="edit-group-member" value="${c.id}" ${room.members.includes(c.id) ? 'checked' : ''} class="text-zalo-blue focus:ring-0">
@@ -2155,15 +2186,146 @@
       openModal('modal-room-settings');
     }
 
-    function previewGroupAvatar(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.tempGroupAvatar = reader.result;
-        document.getElementById('room-settings-avatar-preview').innerHTML = `<img src="${reader.result}" class="w-full h-full object-cover">`;
+    // ===== Cắt ảnh theo tỉ lệ =====
+    const CROP_RATIOS = [['Tự do', 0], ['1:1', 1], ['4:5', 4 / 5], ['3:4', 3 / 4], ['2:3', 2 / 3], ['9:16', 9 / 16], ['4:3', 4 / 3], ['3:2', 3 / 2], ['16:9', 16 / 9]];
+    function openCropper(src, options) {
+      const fail = () => showToast('Không cắt được ảnh này. Nếu là ảnh dán link, hãy tải về máy rồi chọn lại.');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onerror = fail;
+      img.onload = () => buildCropper(img, options, fail);
+      img.src = src;
+    }
+    function buildCropper(img, { onDone, lockRatio = 0, circle = false, maxSide = 1080 }, fail) {
+      document.getElementById('crop-overlay')?.remove();
+      const nw = img.naturalWidth, nh = img.naturalHeight;
+      const scale = Math.min(Math.min(window.innerWidth - 64, 440) / nw, Math.min(window.innerHeight * 0.55, 520) / nh);
+      const W = nw * scale, H = nh * scale, MIN = Math.min(32, W, H);
+      const overlay = document.createElement('div');
+      overlay.id = 'crop-overlay';
+      overlay.innerHTML = `<div class="crop-card">
+        <div class="crop-head"><b>Cắt ảnh</b><button type="button" data-act="cancel" aria-label="Đóng">✕</button></div>
+        <div class="crop-stage" style="width:${W}px;height:${H}px"><img alt=""><div class="crop-box${circle ? ' circle' : ''}"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+        <div class="crop-ratios">${lockRatio ? '' : CROP_RATIOS.map(([label, r]) => `<button type="button" data-ratio="${r}">${label}</button>`).join('')}</div>
+        <div class="crop-foot"><button type="button" data-act="cancel">Hủy</button><button type="button" data-act="ok" class="primary">Xong</button></div>
+      </div>`;
+      const stage = overlay.querySelector('.crop-stage'), boxEl = overlay.querySelector('.crop-box');
+      stage.querySelector('img').src = img.src;
+      let ratio = 0, box;
+      const draw = () => Object.assign(boxEl.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' });
+      const setRatio = (r) => {
+        ratio = r;
+        const w = r ? Math.min(W, H * r) : W, h = r ? w / r : H;
+        box = { x: (W - w) / 2, y: (H - h) / 2, w, h };
+        overlay.querySelectorAll('[data-ratio]').forEach(b => b.classList.toggle('on', Number(b.dataset.ratio) === r));
+        draw();
       };
+      stage.onpointerdown = (e) => {
+        if (!boxEl.contains(e.target)) return;
+        e.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        const at = (ev) => ({ x: ev.clientX - rect.left, y: ev.clientY - rect.top });
+        const start = at(e), from = { ...box }, handle = e.target.dataset.h;
+        stage.setPointerCapture(e.pointerId);
+        stage.onpointermove = (ev) => {
+          const p = at(ev);
+          if (!handle) {
+            box.x = Math.min(Math.max(from.x + p.x - start.x, 0), W - box.w);
+            box.y = Math.min(Math.max(from.y + p.y - start.y, 0), H - box.h);
+          } else {
+            // Góc đối diện đứng yên, khung không được vượt khỏi ảnh
+            const sx = handle.includes('e') ? 1 : -1, sy = handle.includes('s') ? 1 : -1;
+            const ax = sx > 0 ? from.x : from.x + from.w, ay = sy > 0 ? from.y : from.y + from.h;
+            const maxW = sx > 0 ? W - ax : ax, maxH = sy > 0 ? H - ay : ay;
+            let w = (p.x - ax) * sx, h = (p.y - ay) * sy;
+            if (ratio) { w = Math.min(Math.max(w, h * ratio, MIN), maxW, maxH * ratio); h = w / ratio; }
+            else { w = Math.min(Math.max(w, MIN), maxW); h = Math.min(Math.max(h, MIN), maxH); }
+            box = { x: sx > 0 ? ax : ax - w, y: sy > 0 ? ay : ay - h, w, h };
+          }
+          draw();
+        };
+        stage.onpointerup = stage.onpointercancel = () => { stage.onpointermove = null; };
+      };
+      overlay.onclick = (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        if (button.dataset.ratio !== undefined) return setRatio(Number(button.dataset.ratio));
+        if (button.dataset.act === 'cancel') return overlay.remove();
+        const k = nw / W, sw = box.w * k, sh = box.h * k, s = Math.min(1, maxSide / Math.max(sw, sh));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(sw * s));
+        canvas.height = Math.max(1, Math.round(sh * s));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, box.x * k, box.y * k, sw, sh, 0, 0, canvas.width, canvas.height);
+        let data;
+        try { data = canvas.toDataURL('image/jpeg', 0.85); } catch (err) { overlay.remove(); return fail(); }
+        overlay.remove();
+        onDone(data);
+      };
+      document.body.appendChild(overlay);
+      setRatio(lockRatio);
+    }
+    let lastMsgCrop = null; // giữ ảnh gốc để cắt lại được
+    function cropMsgImage() {
+      const current = state.tempMsgImage;
+      if (!current) return;
+      const original = lastMsgCrop && lastMsgCrop.result === current ? lastMsgCrop.original : current;
+      openCropper(original, { onDone: (data) => {
+        lastMsgCrop = { original, result: data };
+        state.tempMsgImage = data;
+        document.getElementById('msg-image-preview').src = data;
+        document.getElementById('msg-image-url').value = '';
+      } });
+    }
+
+    // ===== Ảnh nhóm mặc định: ghép avatar 2–4 thành viên =====
+    function groupCollage(room) {
+      return room.members.slice(0, 4).map(getChar);
+    }
+    function groupCollageHtml(members, sizeClass) {
+      const tiles = members.map((c) => {
+        if (!c.avatar) return `<span style="background-color:${c.color || '#0068FF'}">${escapeHtml(getInitials(c.name).slice(0, 1))}</span>`;
+        const url = escapeHtml(c.avatar.replace(/'/g, '%27'));
+        return `<span style="background-image:url('${url}')"></span>`;
+      }).join('');
+      return `<div class="${sizeClass} group-collage n${members.length}">${tiles}</div>`;
+    }
+
+    // ===== Avatar tải từ thiết bị: cắt vuông + thu nhỏ để lưu được lên Cloud =====
+    function readAvatarFile(event, onReady, size = 256) {
+      const file = event.target.files[0];
+      event.target.value = ''; // chọn lại đúng ảnh đó vẫn nhận
+      if (!file) return;
+      const fail = () => showToast('Không đọc được ảnh này, hãy thử ảnh JPG hoặc PNG.');
+      const reader = new FileReader();
+      reader.onerror = fail;
+      reader.onload = () => openCropper(reader.result, { lockRatio: 1, circle: true, maxSide: size, onDone: onReady });
       reader.readAsDataURL(file);
+    }
+    function handleCharAvatarFile(event) {
+      readAvatarFile(event, (data) => {
+        const url = document.getElementById('char-avatar-url');
+        url.value = '';
+        url.placeholder = 'Đang dùng ảnh tải từ máy';
+        state.tempCharAvatar = data;
+        updateCharAvatarPreview();
+      });
+    }
+    function handleCardAvatarFile(event) {
+      readAvatarFile(event, (data) => {
+        const input = document.getElementById('card-avatar-input');
+        input.value = '';
+        input.dataset.upload = data;
+        input.placeholder = 'Đã chọn ảnh từ máy ✓';
+      }, 160);
+    }
+    function previewGroupAvatar(e) {
+      readAvatarFile(e, (data) => {
+        state.tempGroupAvatar = data;
+        document.getElementById('room-settings-avatar-preview').innerHTML = `<img src="${data}" class="w-full h-full object-cover">`;
+      });
     }
 
     function saveRoomSettings() {
@@ -2641,7 +2803,7 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       if (!getRoom(state.activeRoomId)) return;
       document.getElementById('card-name-input').value = 'AB';
       document.getElementById('card-phone-input').value = '090xxxxxxx';
-      document.getElementById('card-avatar-input').value = '';
+      document.getElementById('card-avatar-input').value = ''; delete document.getElementById('card-avatar-input').dataset.upload; document.getElementById('card-avatar-input').placeholder = 'https://...';
       openModal('modal-card');
     }
     function sendCardMessage() {
@@ -2650,7 +2812,7 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
         id: uid('m'), type: 'card', senderId: state.composerSenderId,
         name: document.getElementById('card-name-input').value.trim() || 'AB',
         phone: document.getElementById('card-phone-input').value.trim() || '090xxxxxxx',
-        avatar: document.getElementById('card-avatar-input').value.trim(),
+        avatar: document.getElementById('card-avatar-input').value.trim() || document.getElementById('card-avatar-input').dataset.upload || '',
         time: nowTime(), status: 'seen', reacted: false
       });
       closeModal('modal-card'); renderMessages(); renderChatList(); scrollToBottom();
